@@ -15,6 +15,13 @@ const { title = "Eco", description = "", ogImage } = Astro.props;
 <!doctype html>
 <html lang="es">
   <head>
+    <!-- Google tag (GA4) -->
+    <script is:inline async src="https://www.googletagmanager.com/gtm.js?id=GTM-K788R89G"></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+    </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
