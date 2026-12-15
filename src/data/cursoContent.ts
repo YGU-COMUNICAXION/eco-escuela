@@ -140,5 +140,4 @@ export const faqGroups = [
 export const closingQuotes = [
   ["El arte de la comunicación es el lenguaje del liderazgo.", "James Humes"],
   ["Lo más importante en la comunicación es escuchar lo que no se dice.", "Peter Drucker"],
-  ["El gran enemigo de la comunicación es la ilusión de que ya ocurrió.", "William H. Whyte"],
 ];

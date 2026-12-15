@@ -91,11 +91,11 @@ const faqSchema = {
         <p class="text-xs font-black uppercase tracking-[0.16em] text-primary">Próximos grupos</p>
         <div class="mt-5 space-y-5">
           {upcomingByCity.map(({ city, sessions }) => (
-            <div>
+            <div data-session-city>
               <p class="text-sm font-black uppercase tracking-[0.12em] text-white/50">{city}</p>
               <ul class="mt-1.5 divide-y divide-white/10">
                 {sessions.map((s) => (
-                  <li class="flex items-baseline justify-between gap-4 py-2">
+                  <li data-session-end={s.end} class="flex items-baseline justify-between gap-4 py-2">
                     <span class="font-black">{s.dates.replace(/ de 20\d\d/, "")}</span>
                     <span class="shrink-0 text-sm text-white/60">{s.hours}</span>
                   </li>
@@ -284,14 +284,14 @@ const faqSchema = {
       </div>
       <div class="mt-10 grid gap-5 lg:grid-cols-3">
         {courseCities.map(({ city, sessions }) => (
-          <article class="date-card rounded-2xl bg-[#f7f7f5] p-6 text-[#151515] sm:p-8">
+          <article data-session-city class="date-card rounded-2xl bg-[#f7f7f5] p-6 text-[#151515] sm:p-8">
             <div class="flex items-baseline justify-between gap-3">
               <h3 class="text-3xl font-black">{city}</h3>
               <span class="text-sm font-black">{formatPrice(courseOffer.price)} MXN</span>
             </div>
             <ul class="mt-6 divide-y divide-black/15">
               {sessions.map((s) => (
-                <li class="py-6 first:pt-0 last:pb-0">
+                <li data-session-end={s.end} class="py-6 first:pt-0 last:pb-0">
                   <p class="text-xl font-black leading-snug"><time datetime={s.start}>{s.dates}</time></p>
                   <p class="mt-1 text-base leading-7">{s.hours}</p>
                   <a class="eco-button eco-button-primary mt-4 w-full px-4 text-sm" href={courseWhatsapp(city, s.dates, s.hours)} target="_blank" rel="noopener noreferrer">Inscribirme</a>
@@ -307,7 +307,7 @@ const faqSchema = {
           <p class="mt-2 leading-7 text-white/75">Déjanos tus datos y te avisamos cuando abramos nuevas fechas o cuando ECO llegue a tu ciudad.</p>
         </div>
         <p id="interesados-ok" class="mt-6 hidden text-lg font-black text-white" role="status">¡Listo! Te avisamos en cuanto haya fechas para ti.</p>
-        <form id="interesados-form" name="Interesados" method="POST" action="/curso-de-oratoria/?enviado=1#no-te-cuadran" data-netlify="true" netlify-honeypot="bot-field" class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <form id="interesados-form" name="Interesados" method="POST" action="/curso-de-oratoria/?enviado=1#no-te-cuadran" data-astro-reload data-netlify="true" netlify-honeypot="bot-field" class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <input type="hidden" name="form-name" value="Interesados" />
           <p class="hidden"><label>No llenar: <input name="bot-field" /></label></p>
           <label class="block text-sm font-black sm:col-span-2 lg:col-span-3">¿Qué te gustaría?
@@ -370,7 +370,7 @@ const faqSchema = {
   <!-- 11. Cierre -->
   <section class="eco-section bg-[#f7f7f5]">
     <div class="container mx-auto px-6 lg:px-8">
-      <div class="grid gap-5 md:grid-cols-3">
+      <div class="mx-auto grid max-w-4xl gap-5 md:grid-cols-2">
         {closingQuotes.map(([q, a]) => (
           <figure class="rounded-2xl bg-white p-7">
             <blockquote class="text-lg font-bold italic leading-7">"{q}"</blockquote>
