@@ -1,9 +1,8 @@
 export const courseOffer = {
-  regularPrice: 6900,
-  earlyBirdPrice: 5900,
-  earlyBirdUntil: "30 de noviembre de 2026",
-  // Exclusive deadline: midnight in Mexico City after November 30.
-  earlyBirdEndsAt: "2026-12-01T00:00:00-06:00",
+  price: 5900,
+  onlinePrice: 4900,
+  onlinePriceUsd: 290,
+  deposit: 3000,
   maxPeople: 8,
 };
 
@@ -26,5 +25,7 @@ export const courseCities = [
 
 export const courseWhatsapp = (city: string, dates: string, hours: string) =>
   `https://wa.me/525530281898?text=${encodeURIComponent(`Hola, me interesa el Curso Intensivo de Oratoria y Comunicación en ${city}, del ${dates}, de ${hours}. ¿Tienen disponibilidad?`)}`;
+
+export const whatsappLink = (text: string) => `https://wa.me/525530281898?text=${encodeURIComponent(text)}`;
 
 export const formatPrice = (price: number) => `$${price.toLocaleString("es-MX")}`;

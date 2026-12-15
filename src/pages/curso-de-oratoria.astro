@@ -1,0 +1,408 @@
+---
+import { Image } from "astro:assets";
+import Layout from "@layouts/Layout.astro";
+import Companies from "@components/home/Companies.astro";
+import Footer from "@components/home/Footer.astro";
+import quoteIcon from "@assets/svgs/comillas.svg";
+import { courseCities, courseOffer, courseWhatsapp, formatPrice, whatsappLink } from "../data/courseSessions";
+import { modules, formatCards, cursoTestimonials, faqGroups, closingQuotes } from "../data/cursoContent";
+
+const upcomingAll = courseCities
+  .flatMap(({ city, sessions }) => sessions.map((s) => ({ city, ...s })))
+  .sort((a, b) => a.start.localeCompare(b.start))
+  .filter((s) => s.end >= new Date().toISOString().slice(0, 10));
+const nextSession = upcomingAll[0];
+const upcomingByCity = courseCities
+  .map(({ city, sessions }) => ({ city, sessions: sessions.filter((x) => x.end >= new Date().toISOString().slice(0, 10)) }))
+  .filter((c) => c.sessions.length > 0);
+
+const waYair = whatsappLink("Hola Yair, te escribo desde la página del curso de ECO.");
+const faqLinks: Record<string, { href: string; label: string }> = {
+  "¿Puedo pedir un curso para mi empresa?": { href: "/empresas", label: "Ver programas para empresas" },
+  "¿Puedo pedir un curso o sesiones privadas?": { href: "/sesiones-privadas", label: "Conocer las sesiones privadas" },
+};
+
+const courseSchema = {
+  "@context": "https://schema.org",
+  "@type": "Course",
+  name: "Curso Intensivo de Oratoria y Comunicación",
+  description: "Entrenamiento práctico para hablar en público con claridad, presencia y seguridad. Cinco módulos, grupos de máximo 8 personas y 80% práctica.",
+  url: "https://escuelaeco.com/curso-de-oratoria/",
+  inLanguage: "es",
+  provider: { "@type": "EducationalOrganization", name: "ECO, Escuela de Comunicación y Oratoria", url: "https://escuelaeco.com" },
+  offers: [
+    { "@type": "Offer", category: "Presencial", price: courseOffer.price, priceCurrency: "MXN", availability: "https://schema.org/InStock", url: "https://escuelaeco.com/curso-de-oratoria/" },
+    { "@type": "Offer", category: "En línea", price: courseOffer.onlinePrice, priceCurrency: "MXN", availability: "https://schema.org/InStock", url: "https://escuelaeco.com/curso-de-oratoria/" },
+  ],
+  hasCourseInstance: courseCities.flatMap(({ city, sessions }) =>
+    sessions.filter((sn) => sn.end >= new Date().toISOString().slice(0, 10)).map((sn) => ({
+      "@type": "CourseInstance",
+      courseMode: "Onsite",
+      startDate: sn.start,
+      endDate: sn.end,
+      location: { "@type": "Place", name: city, address: { "@type": "PostalAddress", addressLocality: city === "CDMX" ? "Ciudad de México" : city, addressCountry: "MX" } },
+      instructor: { "@type": "Person", name: "Yair Unikel" },
+    }))
+  ),
+};
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqGroups.flatMap((g) => g.items.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } }))),
+};
+---
+
+<Layout
+  title="Curso Intensivo de Oratoria y Comunicación | ECO"
+  description="Un entrenamiento práctico para desarrollar tu voz, estructurar tus ideas y hablar frente a otros con seguridad. Grupos de máximo 8 personas."
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(courseSchema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  </Fragment>
+  <!-- 1. Hero -->
+  <section class="bg-white">
+    <div class="container mx-auto grid items-center gap-10 px-6 py-14 lg:grid-cols-[1fr_1fr] lg:px-8 lg:py-20">
+      <div class="max-w-2xl">
+        <span class="eco-eyebrow !text-[#151515]">Programa estrella</span>
+        <h1 class="mt-5 text-4xl font-black leading-[0.98] sm:text-5xl lg:text-6xl">Curso Intensivo de Oratoria y Comunicación</h1>
+        <p class="mt-5 max-w-xl text-lg leading-8 text-black/70">Un entrenamiento práctico para desarrollar tu voz, estructurar tus ideas y hablar frente a otros con seguridad.</p>
+
+        <dl class="mt-8 grid gap-px overflow-hidden rounded-2xl border border-black/10 bg-black/10 sm:grid-cols-2">
+          <div class="bg-[#f7f7f5] p-4">
+            <dt class="text-xs font-black uppercase tracking-wider text-black/50">Modalidad</dt>
+            <dd class="mt-1 font-black leading-snug">Presencial o en línea</dd>
+          </div>
+          <div class="bg-[#f7f7f5] p-4">
+            <dt class="text-xs font-black uppercase tracking-wider text-black/50">Cupo</dt>
+            <dd class="mt-1 font-black leading-snug">Máximo {courseOffer.maxPeople} personas</dd>
+          </div>
+        </dl>
+
+        <p class="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <span class="text-4xl font-black tracking-tight">{formatPrice(courseOffer.price)}</span>
+          <span class="text-sm font-black">MXN presencial</span>
+          <span class="w-full text-base font-bold text-black/70">{formatPrice(courseOffer.onlinePrice)} MXN en línea (USD {courseOffer.onlinePriceUsd} desde fuera de México)</span>
+        </p>
+
+        <p class="mt-5 text-sm leading-6 text-black/60">¿No te cuadran las fechas? <a class="font-bold text-black underline underline-offset-4" href="#no-te-cuadran">Déjanos tus datos</a> y te avisamos cuando abramos un curso en tu ciudad.</p>
+      </div>
+      <aside class="rounded-2xl bg-[#151515] p-7 text-white shadow-[0_18px_60px_rgba(0,0,0,0.16)] sm:p-8">
+        <p class="text-xs font-black uppercase tracking-[0.16em] text-primary">Próximos grupos</p>
+        <div class="mt-5 space-y-5">
+          {upcomingByCity.map(({ city, sessions }) => (
+            <div data-session-city>
+              <p class="text-sm font-black uppercase tracking-[0.12em] text-white/50">{city}</p>
+              <ul class="mt-1.5 divide-y divide-white/10">
+                {sessions.map((s) => (
+                  <li data-session-end={s.end} class="flex items-baseline justify-between gap-4 py-2">
+                    <span class="font-black">{s.dates.replace(/ de 20\d\d/, "")}</span>
+                    <span class="shrink-0 text-sm text-white/60">{s.hours}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <a class="eco-button eco-button-primary mt-6 w-full" href="#fechas">Inscribirme</a>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 2. Para ti si -->
+  <section class="eco-section bg-[#f7f7f5]">
+    <div class="container mx-auto grid gap-10 px-6 lg:grid-cols-[0.8fr_1.2fr] lg:px-8">
+      <div>
+        <span class="text-xs font-black uppercase tracking-[0.16em] text-black/50">Este curso es para ti si...</span>
+        <h2 class="mt-4 text-3xl font-black leading-tight sm:text-4xl">Eres un ser humano que habla con seres humanos.</h2>
+        <p class="mt-4 text-2xl font-black text-black/40">Sí, así de simple. Y así de complejo.</p>
+      </div>
+      <div class="space-y-5 text-lg leading-8 text-black/75">
+        <p>Este curso es para ti si diriges un equipo, estás aplicando a un trabajo, presentas ideas, vendes, lideras reuniones, das clases, haces entrevistas, quieres construir tu marca personal, te gustaría sostener conversaciones difíciles o profundas, o simplemente expresar mejor lo que piensas y sientes.</p>
+        <p>Si te toca hablar frente a un grupo, también. Si te cuesta mirar a los ojos, también. Si te mueves mucho cuando hablas, también. Si quieres dar una conferencia, también. Si llevas años posponiendo un brindis, una conversación pendiente o una idea que no has sabido cómo poner en palabras, también.</p>
+        <p>Porque comunicar no es solo subirte a un escenario frente a 200 personas. Es hablar con tu pareja. Con tu jefe o tu equipo. Con un cliente. Con una audiencia. Con una cámara. Y también contigo mismo. <strong class="text-black">Especialmente contigo mismo.</strong></p>
+        <p>Aquí llegan tanto quienes quieren perder el miedo a hablar en público como quienes ya hablan frente a otros y quieren afinar su voz, su mensaje, su estructura y, sobre todo, su impacto.</p>
+        <p>Desde el estudiante hasta la CEO. La becaria, el director o el emprendedor. La doctora, el creativo, el vendedor, la artista o la persona que simplemente quiere dejar de tragarse lo que piensa.</p>
+        <p class="font-bold text-black">Porque comunicar mejor no solo cambia cómo hablas. Cambia cómo te presentas, cómo conectas, cómo lideras y cómo te haces entender en el mundo.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. El problema -->
+  <section class="eco-section bg-[#151515] text-white">
+    <div class="container mx-auto max-w-3xl px-6 lg:px-8">
+      <p class="text-2xl font-black leading-snug sm:text-3xl">El miedo a hablar en público es uno de los más comunes que existen. Tiene nombre: <span class="text-primary">glosofobia</span>. Muchas encuestas lo colocan a la altura del miedo a la muerte, y algunas incluso por encima.</p>
+      <div class="mt-8 space-y-5 text-lg leading-8 text-white/75">
+        <p>Pero el problema rara vez es no tener algo que decir.</p>
+        <p>Cuando nos exponemos frente a otros, el cuerpo se tensa. La voz cambia. La respiración se acorta. La mente intenta controlar cada palabra.</p>
+        <p>De pronto aparecen los nervios. La sensación de no estar siendo realmente uno mismo. De tener algo importante que decir... pero no poder expresarlo como uno quisiera.</p>
+        <p>Por eso muchos cursos de oratoria se enfocan en enseñar técnicas para "verse seguros".</p>
+      </div>
+      <p class="mt-8 border-l-4 border-primary pl-5 text-xl font-black leading-snug sm:text-2xl">Pero comunicar bien no es actuar seguridad. Es aprender a habitar tu voz con claridad, presencia y autenticidad.</p>
+    </div>
+  </section>
+
+  <!-- 4. Módulos -->
+  <section id="modulos" class="eco-section scroll-mt-24 bg-white">
+    <div class="container mx-auto px-6 lg:px-8">
+      <span class="text-xs font-black uppercase tracking-[0.16em] text-black/50">Qué vas a entrenar</span>
+      <h2 class="mt-4 max-w-3xl text-3xl font-black leading-tight sm:text-4xl">Cinco módulos que van de adentro hacia afuera.</h2>
+      <p class="mt-4 max-w-2xl text-lg leading-8 text-black/70">Entre los 5 cubren las 7 dimensiones del Método ECO.</p>
+      <ol class="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {modules.map((m) => (
+          <li class="module-card flex flex-col rounded-2xl bg-[#f7f7f5] p-7">
+            <div class="flex items-center justify-between gap-3">
+              <span class="flex size-11 items-center justify-center rounded-full bg-primary text-lg font-black">{m.n}</span>
+              <span class="rounded-full border border-black/15 px-3 py-1 text-xs font-bold text-black/60">{m.tag}</span>
+            </div>
+            <h3 class="mt-5 text-2xl font-black">{m.title}</h3>
+            <p class="mt-3 text-base italic leading-7 text-black/70">{m.quote}</p>
+            <ul class="mt-5 flex flex-wrap gap-2 border-t border-black/10 pt-5">
+              {m.topics.map((t) => <li class="rounded-full bg-white px-3 py-1.5 text-sm leading-5">{t}</li>)}
+            </ul>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- 5. Formato + diploma -->
+  <section class="eco-section bg-[#f7f7f5]">
+    <div class="container mx-auto px-6 lg:px-8">
+      <span class="text-xs font-black uppercase tracking-[0.16em] text-black/50">Formato</span>
+      <h2 class="mt-4 text-3xl font-black leading-tight sm:text-4xl">Así se entrena en ECO</h2>
+      <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+        {formatCards.map((c) => (
+          <div class="min-w-0 rounded-2xl bg-white p-6 xl:p-5">
+            <span class="block h-1.5 w-10 rounded-full bg-primary" aria-hidden="true"></span>
+            <h3 class="mt-5 text-lg font-black leading-snug hyphens-auto [overflow-wrap:anywhere]" lang="es">{c.title}</h3>
+            <p class="mt-2 text-sm leading-6 text-black/70">{c.text}</p>
+          </div>
+        ))}
+      </div>
+      <div class="mt-6 grid gap-4 lg:grid-cols-2">
+        <div class="rounded-2xl bg-[#151515] p-7 text-white">
+          <h3 class="text-xl font-black text-primary">Diploma</h3>
+          <p class="mt-3 leading-7 text-white/80">Al terminar recibes un diploma de participación. Lo importante es la transformación que vives en el proceso, pero no está de más tener algo que la recuerde.</p>
+        </div>
+        <div class="rounded-2xl border-2 border-[#151515] p-7">
+          <p class="text-5xl font-black">80%</p>
+          <p class="mt-3 leading-7">de los ejecutivos considera la comunicación oral una habilidad muy importante al contratar, la más valorada de todas. Solo 4 de cada 10 sienten que los recién egresados llegan preparados en ella.</p>
+          <p class="mt-3 text-sm text-black/50">AAC&U, 2018</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Prueba social -->
+  <section class="eco-section bg-white pb-0">
+    <div class="container mx-auto px-6 text-center lg:px-8">
+      <p class="mx-auto max-w-3xl text-3xl font-black leading-tight sm:text-4xl">Este curso marcará un antes y un después en la forma en la que te comunicas.</p>
+      <p class="mt-5 text-xl font-black text-black/40">No lo decimos nosotros. Bueno... también.</p>
+      <p class="mt-3 text-lg text-black/70">Pero sobre todo lo dicen las más de 300 personas que ya lo han tomado.</p>
+    </div>
+  </section>
+  <Companies />
+  <section class="bg-[#f2f2f2] pb-20 lg:pb-24">
+    <div class="container mx-auto px-6 lg:px-8">
+      <h2 class="text-center text-2xl font-black leading-tight sm:text-3xl">Lo que dicen quienes ya tomaron el curso</h2>
+      <div class="mt-16 grid items-start gap-x-6 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
+        {cursoTestimonials.map((t) => (
+          <figure class="relative rounded-xl bg-white px-7 pb-7 pt-14">
+            <Image src={quoteIcon} alt="" class="absolute -top-7 left-7 h-14 w-14" />
+            <blockquote class="text-base italic leading-7 text-black/75">{t.quote}</blockquote>
+            <figcaption class="mt-6"><span class="block font-black">{t.name}</span><span class="mt-1 block text-sm text-black/50">{t.role}</span></figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Empresas -->
+  <section class="bg-primary py-14 lg:py-16">
+    <div class="container mx-auto grid items-center gap-8 px-6 lg:grid-cols-[1.4fr_0.6fr] lg:px-8">
+      <div>
+        <h2 class="text-3xl font-black leading-tight sm:text-4xl">ECO también trabaja con empresas y organizaciones.</h2>
+        <p class="mt-4 max-w-2xl text-lg leading-8">Además de los cursos abiertos, ofrecemos programas de comunicación y oratoria para equipos, líderes y organizaciones.</p>
+        <p class="mt-3 max-w-2xl text-lg leading-8">O déjanos el contacto de Recursos Humanos o de tu jefe y nosotros nos encargamos de convencerlos. <strong>Te podrás imaginar que se nos da bien.</strong></p>
+      </div>
+      <a class="eco-button eco-button-dark lg:justify-self-end" href="/empresas">Solicitar información para empresas</a>
+    </div>
+  </section>
+
+  <!-- 8. Carta -->
+  <section id="carta" class="eco-section scroll-mt-24 bg-[#f7f7f5]">
+    <div class="container mx-auto grid gap-12 px-6 lg:grid-cols-[1.25fr_0.75fr] lg:px-8">
+      <article class="max-w-2xl text-lg leading-8 text-black/80">
+        <p class="text-sm font-black uppercase tracking-[0.14em] text-black/50">Si ya llegaste hasta aquí, quizá te interese saber quién lo imparte...</p>
+        <h2 class="mt-5 text-3xl font-black leading-tight text-black sm:text-4xl">Querido/a desconocido/a:</h2>
+        <div class="mt-7 space-y-5">
+          <p>Desde que tengo memoria he tenido una obsesión a la que muy tarde en mi vida pude ponerle nombre: los humanos, su desarrollo y, sobre todo, la forma en la que nos comunicamos.</p>
+          <p>Mi nombre es Yair Unikel, y esa obsesión me ha llevado por muchos caminos distintos unidos por un mismo denominador común: la comunicación humana.</p>
+          <p>Formé parte del equipo nacional de debate en México. Di clases privadas desde los 16 años, en bachillerato desde los 19 y en la universidad a los 21.</p>
+          <p>He participado en teatro tanto como actor como productor. Estudié mercadotecnia, me certifiqué en coaching ontológico, hice una maestría en imagen pública, estoy comenzando un grado en psicología y he tomado cursos de filosofía que van desde el budismo hasta la tradición yaqui.</p>
+          <p>También he tenido experiencias fuera del aula que han marcado profundamente mi forma de entender la comunicación. Fui guía en los scouts, donde aprendí a enseñar desde espacios más experienciales que académicos. Participé en trabajo humanitario en contextos de crisis y tuve la responsabilidad de dirigir misiones en campo, donde la comunicación deja de ser un concepto abstracto y se convierte en una herramienta vital para mantener la calma, coordinar equipos y acompañar a personas en momentos de gran vulnerabilidad.</p>
+          <p>Más adelante profundicé en el trabajo interior a través de la terapia asistida con psicodélicos y la Terapia de Aceptación y Compromiso (ACT), dos espacios que me permitieron entender la enorme importancia de la flexibilidad psicológica, la presencia y la forma en que nos relacionamos con nuestras propias narrativas internas.</p>
+          <p>Y aun así, siento que apenas estoy empezando. Existen tantas formas, plataformas y matices de la comunicación que sigo profundamente entusiasmado por descubrir.</p>
+          <p>Porque este es un camino del que uno no sale: se sigue estudiando hasta el último día. Se estudia cuando ordenas algo en un restaurante, cuando respondes un mensaje a tu pareja o cuando das esa presentación determinante para tu carrera.</p>
+          <p>Pero más allá de cualquier formación, lo que realmente ha dado forma a este trabajo han sido cientos de conversaciones con personas muy distintas entre sí (estudiantes, emprendedores, directivos, artistas, profesionistas) que, de una u otra forma, buscan lo mismo: aprender a comunicar mejor.</p>
+          <p>Durante más de una década he tenido el privilegio de trabajar con empresas, universidades, organizaciones y personas de todo tipo, ayudándoles a desarrollar su comunicación.</p>
+          <p class="font-black text-black">Internamente y externamente.</p>
+          <p>Porque la forma en la que nos hablamos a nosotros mismos, y entre nosotros, es el punto de partida para transformar la forma en la que nos comunicamos con el mundo.</p>
+          <p>ECO nace como una síntesis de ese recorrido. Una escuela donde la comunicación no se estudia solo desde la teoría, sino desde la práctica: el cuerpo, la voz, la presencia y la experiencia directa de lo que implica, como seres humanos, exponernos frente a otros.</p>
+          <p>Si estás aquí, probablemente hay algo en tu forma de comunicar que te gustaría desarrollar.</p>
+          <p>Quizá te has preguntado cómo cambiaría tu entorno si algo que haces todos los días (hablar) lo hicieras apenas un 10% mejor.</p>
+          <p>Si ese es el caso y decides tomar el curso, será un gusto acompañarte en el proceso.</p>
+        </div>
+        <footer class="mt-10">
+          <p class="signature text-4xl text-black">Yair Unikel</p>
+          <p class="mt-2 text-base text-black/60">Director y fundador de ECO y YGU Comunicación</p>
+          <p class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-base font-bold">
+            <a class="underline underline-offset-4" href="https://www.instagram.com/yairgitt" target="_blank" rel="noopener noreferrer">Instagram @yairgitt</a>
+            <a class="underline underline-offset-4" href="https://www.linkedin.com/in/yair-unikel-049218107/" target="_blank" rel="noopener noreferrer">LinkedIn Yair Unikel</a>
+          </p>
+        </footer>
+      </article>
+      <aside class="flex flex-col gap-8 lg:sticky lg:top-28 lg:self-start">
+        <div class="postit rounded-md bg-primary p-6 shadow-[0_12px_30px_rgba(0,0,0,0.12)]">
+          <p class="text-base leading-7">Además de dirigir ECO e YGU (nuestra agencia de mercadotecnia y comunicación), trabajo con personas, empresas y organizaciones en distintos formatos relacionados con comunicación, liderazgo y desarrollo personal. Si tienes alguna duda, quieres agendar una sesión privada, explorar colaboraciones, conferencias o programas para empresas, o simplemente ponerte en contacto, escríbeme directamente aquí.</p>
+          <a class="eco-button eco-button-dark mt-5 w-full" href={waYair} target="_blank" rel="noopener noreferrer">Escribir por WhatsApp</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 9. Fechas -->
+  <section id="fechas" class="eco-section scroll-mt-24 bg-[#151515] text-white">
+    <div class="container mx-auto px-6 lg:px-8">
+      <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+        <div>
+          <span class="text-xs font-black uppercase tracking-[0.16em] text-primary">Fechas e inscripción</span>
+          <h2 class="mt-4 text-4xl font-black leading-[1.05] sm:text-5xl">Próximos grupos</h2>
+        </div>
+        <p class="max-w-md text-lg leading-7 text-white/70">Este curso está diseñado para grupos pequeños, para asegurar atención personalizada y muchas oportunidades de práctica. Por eso los lugares suelen llenarse rápido.</p>
+      </div>
+      <div class="mt-10 grid gap-5 lg:grid-cols-3">
+        {courseCities.map(({ city, sessions }) => (
+          <article data-session-city class="date-card rounded-2xl bg-[#f7f7f5] p-6 text-[#151515] sm:p-8">
+            <div class="flex items-baseline justify-between gap-3">
+              <h3 class="text-3xl font-black">{city}</h3>
+              <span class="text-sm font-black">{formatPrice(courseOffer.price)} MXN</span>
+            </div>
+            <ul class="mt-6 divide-y divide-black/15">
+              {sessions.map((s) => (
+                <li data-session-end={s.end} class="py-6 first:pt-0 last:pb-0">
+                  <p class="text-xl font-black leading-snug"><time datetime={s.start}>{s.dates}</time></p>
+                  <p class="mt-1 text-base leading-7">{s.hours}</p>
+                  <a class="eco-button eco-button-primary mt-4 w-full px-4 text-sm" href={courseWhatsapp(city, s.dates, s.hours)} target="_blank" rel="noopener noreferrer">Inscribirme</a>
+                </li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </div>
+      <div id="no-te-cuadran" class="mt-8 scroll-mt-28 rounded-2xl border border-white/20 p-7 sm:p-9">
+        <div class="max-w-xl">
+          <h3 class="text-2xl font-black text-primary">¿No te cuadran las fechas?</h3>
+          <p class="mt-2 leading-7 text-white/75">Déjanos tus datos y te avisamos cuando abramos nuevas fechas o cuando ECO llegue a tu ciudad.</p>
+        </div>
+        <p id="interesados-ok" class="mt-6 hidden text-lg font-black text-white" role="status">¡Listo! Te avisamos en cuanto haya fechas para ti.</p>
+        <form id="interesados-form" name="Interesados" method="POST" action="/curso-de-oratoria/?enviado=1#no-te-cuadran" data-astro-reload data-netlify="true" netlify-honeypot="bot-field" class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <input type="hidden" name="form-name" value="Interesados" />
+          <p class="hidden"><label>No llenar: <input name="bot-field" /></label></p>
+          <label class="block text-sm font-black sm:col-span-2 lg:col-span-3">¿Qué te gustaría?
+            <select class="int-field" name="origen" required>
+              <option value="Web: No me cuadran las fechas">Enterarme de próximas fechas</option>
+              <option value="Web: Que ECO llegue a mi ciudad">Que el curso llegue a mi ciudad</option>
+            </select>
+          </label>
+          <label class="block text-sm font-black">Nombre<input class="int-field" name="nombre" autocomplete="name" required /></label>
+          <label class="block text-sm font-black">Correo<input class="int-field" type="email" name="correo" autocomplete="email" required /></label>
+          <label class="block text-sm font-black">WhatsApp <span class="font-normal text-white/50">(opcional)</span><input class="int-field" type="tel" name="whatsapp" autocomplete="tel" /></label>
+          <label class="block text-sm font-black">Ciudad<input class="int-field" name="ciudad" autocomplete="address-level2" required /></label>
+          <label class="block text-sm font-black">País<input class="int-field" name="pais" autocomplete="country-name" value="México" /></label>
+          <label class="block text-sm font-black">Modalidad
+            <select class="int-field" name="modalidad">
+              <option>Cualquiera</option>
+              <option>Presencial</option>
+              <option>En línea</option>
+            </select>
+          </label>
+          <div class="flex flex-col gap-3 sm:col-span-2 sm:flex-row sm:items-center lg:col-span-3">
+            <button type="submit" class="eco-button eco-button-primary">Avísenme</button>
+            <p class="text-xs leading-5 text-white/50">Usamos tus datos solo para avisarte. Consulta el <a class="underline" href="/aviso-de-privacidad">aviso de privacidad</a>.</p>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. FAQ -->
+  <section id="preguntas" class="eco-section bg-white">
+    <div class="container mx-auto grid gap-10 px-6 lg:grid-cols-[0.7fr_1.3fr] lg:px-8">
+      <div>
+        <span class="text-xs font-black uppercase tracking-[0.16em] text-black/50">Preguntas frecuentes</span>
+        <h2 class="mt-4 text-3xl font-black leading-tight sm:text-4xl">Lo que más nos preguntan</h2>
+        <p class="mt-4 text-lg leading-8 text-black/70">¿Te quedó otra duda? Escríbenos a <a class="font-bold underline underline-offset-4" href="mailto:hola@escuelaeco.com">hola@escuelaeco.com</a>.</p>
+      </div>
+      <div class="space-y-10">
+        {faqGroups.map((g) => (
+          <div>
+            <h3 class="text-sm font-black uppercase tracking-[0.14em] text-black/50">{g.title}</h3>
+            <div class="mt-3 divide-y divide-black/10 border-y border-black/10">
+              {g.items.map(([q, a]) => (
+                <details class="faq group py-5">
+                  <summary class="flex cursor-pointer list-none items-start justify-between gap-6 text-lg font-black leading-snug">
+                    {q}
+                    <span class="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-lg leading-none transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+                  </summary>
+                  <p class="mt-3 pr-12 text-base leading-7 text-black/70">{a}</p>
+                  {faqLinks[q] && <a class="mt-3 inline-block font-bold underline underline-offset-4" href={faqLinks[q].href}>{faqLinks[q].label}</a>}
+                </details>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 11. Cierre -->
+  <section class="eco-section bg-[#f7f7f5]">
+    <div class="container mx-auto px-6 lg:px-8">
+      <div class="mx-auto grid max-w-4xl gap-5 md:grid-cols-2">
+        {closingQuotes.map(([q, a]) => (
+          <figure class="rounded-2xl bg-white p-7">
+            <blockquote class="text-lg font-bold italic leading-7">"{q}"</blockquote>
+            <figcaption class="mt-4 text-sm text-black/50">{a}</figcaption>
+          </figure>
+        ))}
+      </div>
+      <p class="mx-auto mt-16 max-w-3xl text-center text-3xl font-black leading-tight sm:text-4xl">Porque comunicar mejor no solo cambia lo que dices. <span class="bg-primary px-1 box-decoration-clone">Cambia la forma en la que te presentas ante el mundo y el impacto que dejas en él.</span></p>
+      <div class="mt-10 flex justify-center"><a class="eco-button eco-button-dark" href="#fechas">Ver próximos grupos</a></div>
+    </div>
+  </section>
+
+  <Footer />
+</Layout>
+
+<script>
+  function showInteresados() {
+    if (new URLSearchParams(location.search).get("enviado") !== "1") return;
+    document.getElementById("interesados-form")?.classList.add("hidden");
+    document.getElementById("interesados-ok")?.classList.remove("hidden");
+  }
+  showInteresados();
+  document.addEventListener("astro:page-load", showInteresados);
+</script>
+
+<style>
+  .date-card { border-top: 4px solid var(--color-primary); }
+  .postit { transform: rotate(-1.5deg); }
+  .signature { font-family: "Brush Script MT", "Segoe Script", cursive; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .int-field { margin-top: 0.5rem; display: block; width: 100%; border-radius: 0.75rem; border: 1px solid rgb(255 255 255 / 0.2); background: rgb(255 255 255 / 0.06); padding: 0.75rem 1rem; font-weight: 400; color: white; outline: none; }
+  .int-field:focus { border-color: var(--color-primary); }
+  .int-field option { color: #151515; }
+  @media (prefers-reduced-motion: reduce) { .postit { transform: none; } }
+</style>

@@ -94,16 +94,19 @@ const sectionHref = (id: string) => (isHome ? `#${id}` : `/#${id}`);
           <a href={homeHref}> Inicio </a>
         </li>
         <li>
-          <a href={sectionHref("que-es-eco")}> Curso de oratoria </a>
+          <a href="/curso-de-oratoria"> Curso de Oratoria </a>
         </li>
         <li>
-          <a href={sectionHref("programas")}> Programas </a>
+          <a href="/programas"> Programas </a>
         </li>
         <li>
-          <a href={sectionHref("empresas")}> Empresa </a>
+          <a href="/empresas"> Empresas </a>
         </li>
         <li>
-          <a href={sectionHref("contacto")}> Contactos </a>
+          <a href="/contacto"> Contacto </a>
+        </li>
+        <li>
+          <a href="/curso-de-oratoria#fechas" class="!no-underline rounded-full bg-primary px-5 py-2.5 font-black text-[#151515] hover:!no-underline"> Ver fechas </a>
         </li>
       </ul>
     </nav>

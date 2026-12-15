@@ -1,0 +1,107 @@
+---
+import Layout from "@layouts/Layout.astro";
+import Footer from "@components/home/Footer.astro";
+import { whatsappLink } from "../data/courseSessions";
+
+const waTalleres = whatsappLink("Hola, me interesa información sobre los talleres especializados de ECO.");
+
+const start = [
+  ["Quiero perder el miedo o comunicar mejor en general", "Curso intensivo", "#curso"],
+  ["Tengo una charla, presentación o entrevista concreta", "Sesiones privadas", "#sesiones"],
+  ["Quiero trabajar un tema específico", "Talleres especializados", "#talleres"],
+  ["Quiero llevar esto a mi equipo", "Empresas", "#empresas"],
+];
+
+const talleres = [
+  ["Storytelling y narrativa", "Estructurar ideas, experiencias y proyectos como historias que conectan y se recuerdan."],
+  ["Presentaciones, pitch y networking", "Presentar un proyecto, una idea o a ti mismo en poco tiempo y con impacto."],
+  ["Ventas, negociación y persuasión", "Estructurar argumentos, comunicar valor y generar confianza."],
+  ["Comunicación asertiva", "Conversaciones difíciles, límites y retroalimentación sin pasividad ni agresión."],
+  ["Marca personal", "Comunicar quién eres, qué haces y por qué importa, de forma auténtica y memorable."],
+  ["Cámara, redes y medios", "Hablar frente a cámara, crear contenido y dar entrevistas."],
+];
+---
+
+<Layout
+  title="Programas de oratoria y comunicación | ECO"
+  description="Formas de entrenar tu comunicación con ECO: el Curso Intensivo de Oratoria y Comunicación, talleres especializados, sesiones privadas y programas para empresas."
+>
+  <!-- Hero -->
+  <section class="bg-white">
+    <div class="container mx-auto px-6 py-16 lg:px-8 lg:py-20">
+      <h1 class="text-4xl font-black leading-[1.02] sm:text-5xl lg:text-6xl">Programas de formación</h1>
+      <p class="mt-5 max-w-2xl text-lg leading-8 text-black/70">Formas de entrenar tu comunicación con ECO: en grupo, de forma individual o con tu equipo.</p>
+
+      <h2 class="mt-14 text-xs font-black uppercase tracking-[0.16em] text-black/50">¿Por dónde empezar?</h2>
+      <ul class="mt-5 grid gap-4 md:grid-cols-2">
+        {start.map(([si, ve, href]) => (
+          <li>
+            <a href={href} class="group flex h-full items-center justify-between gap-6 rounded-2xl bg-[#f7f7f5] p-6 transition-colors hover:bg-primary">
+              <span>
+                <span class="block text-base leading-7 text-black/70">Si... {si.charAt(0).toLowerCase() + si.slice(1)}</span>
+                <span class="mt-1 block text-xl font-black">{ve}</span>
+              </span>
+              <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-white text-lg font-black transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- 1. Curso -->
+  <section id="curso" class="scroll-mt-24 bg-[#151515] py-16 text-white lg:py-20">
+    <div class="container mx-auto grid items-center gap-10 px-6 lg:grid-cols-[1.3fr_0.7fr] lg:px-8">
+      <div>
+        <span class="text-xs font-black uppercase tracking-[0.16em] text-primary">Programa estrella</span>
+        <h2 class="mt-4 text-3xl font-black leading-tight sm:text-4xl">Curso Intensivo de Oratoria y Comunicación</h2>
+        <p class="mt-5 max-w-2xl text-lg leading-8 text-white/75">Un entrenamiento práctico para desarrollar tu voz, estructurar tus ideas y hablar frente a otros con claridad, presencia y seguridad. Cinco módulos, grupos de máximo 8 personas y retroalimentación directa.</p>
+        <ul class="mt-7 flex flex-wrap gap-2">
+          {["Presencial o en línea", "Máximo 8 personas", "80% práctica"].map((t) => <li class="rounded-full border border-white/20 px-4 py-2 text-sm font-bold">{t}</li>)}
+        </ul>
+      </div>
+      <a class="eco-button eco-button-primary lg:justify-self-end" href="/curso-de-oratoria">Ver el curso</a>
+    </div>
+  </section>
+
+  <!-- 2. Talleres -->
+  <section id="talleres" class="eco-section scroll-mt-24 bg-[#f7f7f5]">
+    <div class="container mx-auto px-6 lg:px-8">
+      <span class="text-xs font-black uppercase tracking-[0.16em] text-black/50">Talleres especializados</span>
+      <h2 class="mt-4 max-w-3xl text-3xl font-black leading-tight sm:text-4xl">Para profundizar en una habilidad específica.</h2>
+      <p class="mt-4 max-w-2xl text-lg leading-8 text-black/70">Se pueden tomar por separado, en sesiones individuales o como complemento del curso.</p>
+      <ul class="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {talleres.map(([t, d]) => (
+          <li class="rounded-2xl border-t-4 border-primary bg-white p-7">
+            <h3 class="text-xl font-black leading-snug">{t}</h3>
+            <p class="mt-3 text-base leading-7 text-black/70">{d}</p>
+          </li>
+        ))}
+      </ul>
+      <div class="mt-10 flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:justify-between">
+        <p class="max-w-2xl text-base leading-7 text-black/60">Todos pueden impartirse en línea, como sesiones individuales o como complemento del curso base.</p>
+        <a class="eco-button eco-button-dark shrink-0" href={waTalleres} target="_blank" rel="noopener">Pedir información</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 y 4. Sesiones privadas y Empresas -->
+  <section class="eco-section bg-white">
+    <div class="container mx-auto grid gap-5 px-6 md:grid-cols-2 lg:px-8">
+      <article id="sesiones" class="flex scroll-mt-24 flex-col rounded-2xl bg-primary p-8 lg:p-10">
+        <span class="text-xs font-black uppercase tracking-[0.16em] text-black/50">Uno a uno</span>
+        <h2 class="mt-4 text-3xl font-black leading-tight">Sesiones privadas</h2>
+        <p class="mt-4 flex-1 text-lg leading-8 text-black/75">Para quien tiene enfrente un momento concreto (una conferencia, una presentación decisiva, una entrevista) o prefiere trabajar uno a uno. También para grupos privados.</p>
+        <a class="eco-button eco-button-dark mt-8 self-start" href="/sesiones-privadas">Conocer las sesiones privadas</a>
+      </article>
+      <article id="empresas" class="flex scroll-mt-24 flex-col rounded-2xl bg-[#151515] p-8 text-white lg:p-10">
+        <span class="text-xs font-black uppercase tracking-[0.16em] text-primary">Equipos y organizaciones</span>
+        <h2 class="mt-4 text-3xl font-black leading-tight">Programas para empresas</h2>
+        <p class="mt-4 flex-1 text-lg leading-8 text-white/75">Cursos, conferencias, talleres y consultoría en comunicación diseñados a la medida de cada equipo u organización.</p>
+        <a class="eco-button eco-button-primary mt-8 self-start" href="/empresas">Ver programas para empresas</a>
+      </article>
+    </div>
+  </section>
+
+  <Footer />
+</Layout>

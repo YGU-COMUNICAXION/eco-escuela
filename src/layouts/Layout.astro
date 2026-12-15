@@ -9,7 +9,26 @@ export interface Props {
   description?: string;
   ogImage?: string;
 }
-const { title = "Eco", description = "", ogImage } = Astro.props;
+const { title = "ECO | Escuela de Comunicación y Oratoria", description = "", ogImage } = Astro.props;
+const site = "https://escuelaeco.com";
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+const canonical = site + (path === "/" ? "/" : path + "/");
+const ogSlugs = ["curso-de-oratoria", "empresas", "programas", "sesiones-privadas", "contacto"];
+const slug = path.split("/")[1] || "home";
+const image = site + (ogImage ?? `/og/${ogSlugs.includes(slug) ? slug : "home"}.png`);
+const organization = {
+  "@context": "https://schema.org",
+  "@type": "EducationalOrganization",
+  name: "ECO, Escuela de Comunicación y Oratoria",
+  alternateName: "ECO",
+  url: site,
+  logo: site + "/favicon.svg",
+  email: "hola@escuelaeco.com",
+  telephone: "+52 55 3028 1898",
+  sameAs: ["https://www.instagram.com/escuela.eco"],
+  founder: { "@type": "Person", name: "Yair Unikel", sameAs: ["https://www.linkedin.com/in/yair-unikel-049218107/", "https://www.instagram.com/yairgitt"] },
+  areaServed: ["MX", "Latinoamérica"],
+};
 ---
 
 <!doctype html>
@@ -30,9 +49,24 @@ const { title = "Eco", description = "", ogImage } = Astro.props;
     <title>{title}</title>
     <meta name="description" content={description} />
 
+    <link rel="canonical" href={canonical} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ECO, Escuela de Comunicación y Oratoria" />
+    <meta property="og:locale" content="es_MX" />
+    <meta property="og:url" content={canonical} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(organization)} />
+    <slot name="head" />
 
     <ClientRouter />
   </head>
@@ -43,6 +77,20 @@ const { title = "Eco", description = "", ogImage } = Astro.props;
       <AnnouncementBar />
       <slot />
     </main>
+    <script>
+      // Quita los grupos que ya terminaron (hora de CDMX), sin tener que volver a publicar el sitio.
+      const hidePastSessions = () => {
+        const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Mexico_City", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+        document.querySelectorAll<HTMLElement>("[data-session-end]").forEach((el) => {
+          if ((el.dataset.sessionEnd ?? "") < today) el.remove();
+        });
+        document.querySelectorAll<HTMLElement>("[data-session-city]").forEach((el) => {
+          if (!el.querySelector("[data-session-end]")) el.remove();
+        });
+      };
+      hidePastSessions();
+      document.addEventListener("astro:page-load", hidePastSessions);
+    </script>
   </body>
 </html>
 

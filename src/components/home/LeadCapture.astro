@@ -1,28 +1,34 @@
-<section id="contacto" class="relative z-10 bg-primary py-12 lg:py-14">
+<section id="contacto" class="relative z-10 scroll-mt-24 bg-primary py-12 lg:py-14">
   <div class="container mx-auto px-6 text-center lg:px-8">
-    <h2 class="text-2xl font-black lg:text-3xl">Se el primero en enterarte de los siguientes cursos</h2>
-    <p class="mt-5 text-lg text-black/80">
-      Deja tus datos y te avisaremos cuando abramos nuevas fechas.
-    </p>
+    <div id="avisame-ok" class="hidden" role="status">
+      <p class="text-2xl font-black lg:text-3xl">¡Gracias! Ya tenemos tus datos.</p>
+      <p class="mt-5 text-lg text-black/80">Te avisaremos cuando abramos nuevas fechas.</p>
+    </div>
+    <div id="avisame-form">
+      <h2 class="text-2xl font-black lg:text-3xl">Sé el primero en enterarte de los siguientes cursos</h2>
+      <p class="mt-5 text-lg text-black/80">
+        Deja tus datos y te avisaremos cuando abramos nuevas fechas.
+      </p>
 
-    <form class="mx-auto mt-6 grid max-w-md gap-4" aria-label="Formulario pendiente de conexion a Formspree">
-      <input
-        class="h-14 rounded border border-black/15 bg-white px-4 text-center text-lg outline-none focus:border-black"
-        type="text"
-        name="name"
-        placeholder="Tu nombre"
-        disabled
-      />
-      <input
-        class="h-14 rounded border border-black/15 bg-white px-4 text-center text-lg outline-none focus:border-black"
-        type="email"
-        name="email"
-        placeholder="Tu email"
-        disabled
-      />
-      <button class="eco-button eco-button-dark w-full rounded" type="button" disabled>
-        Avisarme
-      </button>
-    </form>
+      <form name="Avisame" method="POST" action="/?enviado=1#contacto" data-astro-reload data-netlify="true" netlify-honeypot="bot-field" class="mx-auto mt-6 grid max-w-md gap-4">
+        <input type="hidden" name="form-name" value="Avisame" />
+        <input type="hidden" name="origen" value="Web: Avísame" />
+        <p class="hidden"><label>No llenar: <input name="bot-field" /></label></p>
+        <input class="h-14 rounded border border-black/15 bg-white px-4 text-center text-lg outline-none focus:border-black" type="text" name="nombre" placeholder="Tu nombre" aria-label="Tu nombre" autocomplete="name" required />
+        <input class="h-14 rounded border border-black/15 bg-white px-4 text-center text-lg outline-none focus:border-black" type="email" name="correo" placeholder="Tu correo" aria-label="Tu correo" autocomplete="email" required />
+        <button class="eco-button eco-button-dark w-full rounded" type="submit">Avisarme</button>
+        <p class="text-xs leading-5 text-black/70">Usamos tus datos solo para avisarte. Consulta el <a class="underline" href="/aviso-de-privacidad">aviso de privacidad</a>.</p>
+      </form>
+    </div>
   </div>
 </section>
+
+<script>
+  const initAvisame = () => {
+    if (new URLSearchParams(location.search).get("enviado") !== "1") return;
+    document.getElementById("avisame-form")?.classList.add("hidden");
+    document.getElementById("avisame-ok")?.classList.remove("hidden");
+  };
+  initAvisame();
+  document.addEventListener("astro:page-load", initAvisame);
+</script>

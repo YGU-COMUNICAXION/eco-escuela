@@ -1,0 +1,154 @@
+---
+import { Image } from "astro:assets";
+import Layout from "@layouts/Layout.astro";
+import Companies from "@components/home/Companies.astro";
+import Footer from "@components/home/Footer.astro";
+import quoteIcon from "@assets/svgs/comillas.svg";
+import { empresaFormats, empresaFocus, empresaTestimonials } from "../data/empresasContent";
+
+const fieldClass =
+  "mt-2 w-full rounded-xl border border-black/15 bg-white px-4 py-3 text-base outline-none transition focus:border-black focus:ring-2 focus:ring-primary";
+const labelClass = "block text-sm font-black";
+---
+
+<Layout
+  title="Programas de comunicación y oratoria para empresas | ECO"
+  description="Programas a la medida de comunicación, oratoria y liderazgo para equipos y organizaciones. 80% práctica, 20% teoría. Cotiza el programa ideal para tu empresa."
+>
+  <!-- 1. Hero -->
+  <section class="bg-[#151515] text-white">
+    <div class="container mx-auto px-6 py-16 lg:px-8 lg:py-24">
+      <figure class="max-w-2xl border-l-4 border-primary pl-5">
+        <blockquote class="text-lg italic leading-8 text-white/75">"No creo en la medicina que cura todos los males, pero si tuviese que elegir una para la humanidad, sería la comunicación asertiva."</blockquote>
+        <figcaption class="mt-2 text-sm font-black text-primary">Yair Unikel</figcaption>
+      </figure>
+      <h1 class="mt-10 max-w-4xl text-4xl font-black leading-[1.02] sm:text-5xl lg:text-6xl">La comunicación atraviesa todo lo que pasa dentro de una organización.</h1>
+      <p class="mt-6 max-w-2xl text-lg leading-8 text-white/75">Liderazgo, presentaciones, ventas, negociaciones, coordinación de equipos y cultura interna. Cuando la comunicación mejora, muchas otras cosas empiezan a funcionar mejor.</p>
+      <a class="eco-button eco-button-primary mt-9" href="#cotizar">Cotizar un programa</a>
+    </div>
+  </section>
+
+  <!-- 2. Cómo trabajamos -->
+  <section class="eco-section bg-white">
+    <div class="container mx-auto grid gap-10 px-6 lg:grid-cols-[0.9fr_1.1fr] lg:px-8">
+      <div>
+        <span class="text-xs font-black uppercase tracking-[0.16em] text-black/50">Cómo trabajamos</span>
+        <h2 class="mt-4 text-3xl font-black leading-tight sm:text-4xl">Un programa diseñado para tu equipo, no una plantilla.</h2>
+      </div>
+      <div class="space-y-5 text-lg leading-8 text-black/75">
+        <p>Al igual que con cada persona que toma el curso, el trato con cada empresa es personalizado. Empezamos con una sesión para entender lo que necesita tu equipo y diseñamos un programa que se adapte a tus fechas, tiempos y objetivos.</p>
+        <div class="flex items-center gap-5 rounded-2xl bg-[#f7f7f5] p-6">
+          <span class="shrink-0 text-5xl font-black leading-none text-black">80/20</span>
+          <p class="text-base leading-7"><strong class="text-black">80% práctica, 20% teoría.</strong> Cada sesión es un espacio de entrenamiento: los participantes hablan, experimentan, reciben retroalimentación y lo vuelven a intentar con presentaciones, conversaciones importantes, narración de historias y dinámicas de grupo.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Formatos -->
+  <section class="eco-section bg-[#f7f7f5]">
+    <div class="container mx-auto px-6 lg:px-8">
+      <span class="text-xs font-black uppercase tracking-[0.16em] text-black/50">Formatos</span>
+      <h2 class="mt-4 max-w-3xl text-3xl font-black leading-tight sm:text-4xl">Elige cómo quieres trabajar.</h2>
+      <div class="mt-12 grid gap-5 md:grid-cols-2">
+        {empresaFormats.map((f, i) => (
+          <article class:list={["flex flex-col rounded-2xl p-8", i % 2 === 0 ? "bg-primary text-[#151515]" : "bg-[#151515] text-white"]}>
+            <span class:list={["text-sm font-black", i % 2 === 0 ? "text-black/50" : "text-primary"]}>0{i + 1}</span>
+            <h3 class="mt-3 text-2xl font-black leading-tight">{f.title}</h3>
+            <p class:list={["mt-4 text-base leading-7", i % 2 === 0 ? "text-black/75" : "text-white/75"]}>{f.text}</p>
+            {f.link && <a class="mt-5 inline-block font-bold underline underline-offset-4" href={f.link.href}>{f.link.label}</a>}
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Enfoques -->
+  <section class="eco-section bg-white">
+    <div class="container mx-auto px-6 lg:px-8">
+      <span class="text-xs font-black uppercase tracking-[0.16em] text-black/50">Enfoques que puedes elegir</span>
+      <h2 class="mt-4 max-w-3xl text-3xl font-black leading-tight sm:text-4xl">Armamos el programa con los temas que tu equipo necesita.</h2>
+      <ul class="mt-10 flex flex-wrap gap-3">
+        {empresaFocus.map((t) => <li class="rounded-full border border-black/15 bg-[#f7f7f5] px-4 py-2.5 text-base font-bold">{t}</li>)}
+      </ul>
+      <p class="mt-8 max-w-2xl text-lg leading-8 text-black/70">Pregunta también por nuestros <strong class="text-black">programas de desarrollo personal</strong> diseñados a la medida para tus colaboradores.</p>
+      <figure class="mt-14 max-w-3xl border-l-4 border-primary pl-6">
+        <blockquote class="text-2xl font-black italic leading-snug sm:text-3xl">"El gran enemigo de la comunicación es la ilusión de que ya ocurrió."</blockquote>
+        <figcaption class="mt-3 text-sm text-black/50">William H. Whyte</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 5. Enviar a alguien del equipo -->
+  <section class="bg-primary py-14 lg:py-16">
+    <div class="container mx-auto grid items-center gap-8 px-6 lg:grid-cols-[1.4fr_0.6fr] lg:px-8">
+      <div>
+        <h2 class="text-3xl font-black leading-tight sm:text-4xl">También puedes enviar a alguien de tu equipo.</h2>
+        <p class="mt-4 max-w-2xl text-lg leading-8">Algunas organizaciones prefieren que una o varias personas participen en los cursos abiertos de ECO: líderes de equipo, perfiles comerciales o quienes presentan proyectos con frecuencia. El Curso Intensivo de Oratoria y Comunicación suele ser el mejor punto de partida.</p>
+      </div>
+      <a class="eco-button eco-button-dark lg:justify-self-end" href="/curso-de-oratoria">Ver el curso</a>
+    </div>
+  </section>
+
+  <!-- 6. Prueba social -->
+  <Companies />
+  <section class="bg-[#f2f2f2] pb-20 lg:pb-24">
+    <div class="container mx-auto px-6 lg:px-8">
+      <h2 class="text-center text-2xl font-black leading-tight sm:text-3xl">Alumnos, empresas y lugares que resonaron con ECO</h2>
+      <div class="mt-16 grid items-start gap-x-6 gap-y-14 md:grid-cols-3">
+        {empresaTestimonials.map((t) => (
+          <figure class="relative rounded-xl bg-white px-7 pb-7 pt-14">
+            <Image src={quoteIcon} alt="" class="absolute -top-7 left-7 h-14 w-14" />
+            <blockquote class="text-base italic leading-7 text-black/75">{t.quote}</blockquote>
+            <figcaption class="mt-6"><span class="block font-black">{t.name}</span><span class="mt-1 block text-sm text-black/50">{t.role}</span></figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Cotizar -->
+  <section id="cotizar" class="eco-section scroll-mt-24 bg-[#151515] text-white">
+    <div class="container mx-auto grid gap-12 px-6 lg:grid-cols-[0.8fr_1.2fr] lg:px-8">
+      <div>
+        <span class="text-xs font-black uppercase tracking-[0.16em] text-primary">Cotiza</span>
+        <h2 class="mt-4 text-3xl font-black leading-tight sm:text-4xl">Cotiza el programa ideal para tu empresa.</h2>
+        <p class="mt-5 text-lg leading-8 text-white/75">Cuéntanos qué necesita tu equipo y diseñamos una propuesta a la medida.</p>
+        <p class="mt-8 text-sm leading-6 text-white/50">¿Prefieres escribirnos directo? <a class="font-bold text-white underline underline-offset-4" href="mailto:hola@escuelaeco.com">hola@escuelaeco.com</a></p>
+      </div>
+
+      <div class="rounded-2xl bg-white p-7 text-[#151515] sm:p-9">
+        <div id="empresas-ok" class="hidden" role="status">
+          <p class="text-2xl font-black">¡Gracias! Recibimos tu solicitud.</p>
+          <p class="mt-3 text-lg leading-8 text-black/70">Te escribimos en menos de 48 horas para agendar una primera sesión y entender lo que necesita tu equipo.</p>
+        </div>
+        <form id="empresas-form" name="Empresas" method="POST" action="/empresas/?enviado=1#cotizar" data-astro-reload data-netlify="true" netlify-honeypot="bot-field" class="grid gap-5 sm:grid-cols-2">
+          <input type="hidden" name="form-name" value="Empresas" />
+          <input type="hidden" name="tema" value="Empresas" />
+          <p class="hidden"><label>No llenar: <input name="bot-field" /></label></p>
+          <label class={labelClass}>Nombre<input class={fieldClass} name="nombre" autocomplete="name" required /></label>
+          <label class={labelClass}>Empresa<input class={fieldClass} name="empresa" autocomplete="organization" required /></label>
+          <label class={labelClass}>Puesto<input class={fieldClass} name="puesto" autocomplete="organization-title" /></label>
+          <label class={labelClass}>Correo<input class={fieldClass} type="email" name="correo" autocomplete="email" required /></label>
+          <label class={labelClass}>WhatsApp <span class="font-normal text-black/50">(opcional)</span><input class={fieldClass} type="tel" name="whatsapp" autocomplete="tel" /></label>
+          <label class={labelClass}>Número aproximado de personas<input class={fieldClass} name="personas" inputmode="numeric" /></label>
+          <label class:list={[labelClass, "sm:col-span-2"]}>¿Qué les gustaría trabajar?<textarea class={fieldClass} name="mensaje" rows="4"></textarea></label>
+          <p class="text-xs leading-5 text-black/50 sm:col-span-2">Usamos tus datos solo para responderte. Consulta el <a class="underline" href="/aviso-de-privacidad">aviso de privacidad</a>.</p>
+          <button type="submit" class="eco-button eco-button-primary sm:col-span-2 sm:justify-self-start">Solicitar propuesta</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <Footer />
+</Layout>
+
+<script>
+  function showThanks() {
+    if (new URLSearchParams(location.search).get("enviado") !== "1") return;
+    document.getElementById("empresas-form")?.classList.add("hidden");
+    document.getElementById("empresas-ok")?.classList.remove("hidden");
+  }
+  showThanks();
+  document.addEventListener("astro:page-load", showThanks);
+</script>
