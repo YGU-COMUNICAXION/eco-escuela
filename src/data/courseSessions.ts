@@ -16,10 +16,13 @@ export const courseCities = [
   { city: "Guadalajara", sessions: [
     { start: "2026-12-19", end: "2026-12-20", dates: "19 y 20 de diciembre de 2026", hours: "10:30 a 18:00 h" },
   ] },
+  { city: "En línea", online: true, sessions: [
+    { start: "2027-01-14", end: "2027-01-28", dates: "14, 21 y 28 de enero de 2027", hours: "Jueves · 17:00 a 20:30 h (hora de CDMX)" },
+  ] },
 ];
 
 export const courseWhatsapp = (city: string, dates: string, hours: string) =>
-  `https://wa.me/525530281898?text=${encodeURIComponent(`Hola, me interesa el Curso Intensivo de Oratoria y Comunicación en ${city}, del ${dates}, de ${hours}. ¿Tienen disponibilidad?`)}`;
+  `https://wa.me/525530281898?text=${encodeURIComponent(`Hola, me interesa el Curso Intensivo de Oratoria y Comunicación ${city === "En línea" ? "en línea" : `en ${city}`}, del ${dates}, de ${hours}. ¿Tienen disponibilidad?`)}`;
 
 export const whatsappLink = (text: string) => `https://wa.me/525530281898?text=${encodeURIComponent(text)}`;
 

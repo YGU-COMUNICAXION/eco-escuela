@@ -13,22 +13,22 @@ const topics = [
   <div class="container relative mx-auto px-6 lg:px-8">
     <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
       <div>
-        <span class="text-xs font-black uppercase tracking-[0.16em] text-primary">Curso intensivo · Presencial</span>
+        <span class="text-xs font-black uppercase tracking-[0.16em] text-primary">Curso intensivo · Presencial y en línea</span>
         <h2 id="fechas-title" class="mt-4 text-4xl font-black leading-[1.05] sm:text-5xl lg:text-6xl">
           Domina la oratoria.<br /><span class="text-primary">Elige tu fecha.</span>
         </h2>
       </div>
       <div class="max-w-sm lg:pb-1">
-        <p class="text-lg leading-7 text-white/75">Comunica con más presencia, asertividad y confianza. Elige tu grupo en CDMX o Guadalajara.</p>
+        <p class="text-lg leading-7 text-white/75">Comunica con más presencia, asertividad y confianza. Elige tu grupo en CDMX, Guadalajara o en línea.</p>
         <p class="mt-4 text-sm text-white/60">Impartido por <strong class="font-bold text-white">Yair Unikel</strong></p>
       </div>
     </div>
 
     <div class="mt-10 grid gap-5 lg:mt-12 lg:grid-cols-3">
-      {courseCities.map(({ city, sessions }) => (
+      {courseCities.map(({ city, online, sessions }) => (
         <article data-session-city class="date-card rounded-2xl bg-[#f7f7f5] p-6 text-[#151515] sm:p-8">
           <h3 class="text-3xl font-black">{city}</h3>
-          <p class="mt-3 text-sm leading-6">Horario local. Consulta la sede por WhatsApp.</p>
+          <p class="mt-3 text-sm leading-6">{online ? `En vivo, ${formatPrice(courseOffer.onlinePrice)} MXN (USD ${courseOffer.onlinePriceUsd} desde fuera de México).` : "Horario local. Consulta la sede por WhatsApp."}</p>
           <ul class="mt-6 divide-y divide-black/15">
             {sessions.map((session) => (
               <li data-session-end={session.end} class="py-6 first:pt-0 last:pb-0">
@@ -53,7 +53,7 @@ const topics = [
         <p class="mt-4 text-base leading-7">Incluye snacks y bebidas.</p>
         <div class="mt-6 border-t border-black/20 pt-5 text-base leading-7">
           <p class="font-black">Grupos de máximo {courseOffer.maxPeople} personas.</p>
-          <p>Curso presencial en CDMX y Guadalajara.</p>
+          <p>Curso presencial en CDMX y Guadalajara, o en línea por {formatPrice(courseOffer.onlinePrice)} MXN.</p>
           <p class="mt-3">Consulta disponibilidad y sede por WhatsApp al elegir tu grupo.</p>
         </div>
       </div>
