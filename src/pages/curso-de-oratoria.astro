@@ -34,13 +34,13 @@ const courseSchema = {
     { "@type": "Offer", category: "Presencial", price: courseOffer.price, priceCurrency: "MXN", availability: "https://schema.org/InStock", url: "https://escuelaeco.com/curso-de-oratoria/" },
     { "@type": "Offer", category: "En línea", price: courseOffer.onlinePrice, priceCurrency: "MXN", availability: "https://schema.org/InStock", url: "https://escuelaeco.com/curso-de-oratoria/" },
   ],
-  hasCourseInstance: courseCities.flatMap(({ city, sessions }) =>
+  hasCourseInstance: courseCities.flatMap(({ city, online, sessions }) =>
     sessions.filter((sn) => sn.end >= new Date().toISOString().slice(0, 10)).map((sn) => ({
       "@type": "CourseInstance",
-      courseMode: "Onsite",
+      courseMode: online ? "Online" : "Onsite",
       startDate: sn.start,
       endDate: sn.end,
-      location: { "@type": "Place", name: city, address: { "@type": "PostalAddress", addressLocality: city === "CDMX" ? "Ciudad de México" : city, addressCountry: "MX" } },
+      location: online ? { "@type": "VirtualLocation", url: "https://escuelaeco.com/curso-de-oratoria/" } : { "@type": "Place", name: city, address: { "@type": "PostalAddress", addressLocality: city === "CDMX" ? "Ciudad de México" : city, addressCountry: "MX" } },
       instructor: { "@type": "Person", name: "Yair Unikel" },
     }))
   ),
@@ -283,11 +283,11 @@ const faqSchema = {
         <p class="max-w-md text-lg leading-7 text-white/70">Este curso está diseñado para grupos pequeños, para asegurar atención personalizada y muchas oportunidades de práctica. Por eso los lugares suelen llenarse rápido.</p>
       </div>
       <div class="mt-10 grid gap-5 lg:grid-cols-3">
-        {courseCities.map(({ city, sessions }) => (
+        {courseCities.map(({ city, online, sessions }) => (
           <article data-session-city class="date-card rounded-2xl bg-[#f7f7f5] p-6 text-[#151515] sm:p-8">
             <div class="flex items-baseline justify-between gap-3">
               <h3 class="text-3xl font-black">{city}</h3>
-              <span class="text-sm font-black">{formatPrice(courseOffer.price)} MXN</span>
+              <span class="text-sm font-black">{formatPrice(online ? courseOffer.onlinePrice : courseOffer.price)} MXN</span>
             </div>
             <ul class="mt-6 divide-y divide-black/15">
               {sessions.map((s) => (
