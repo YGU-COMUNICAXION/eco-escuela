@@ -1,14 +1,32 @@
 ---
-import { Image } from "astro:assets";
-import banner from "@assets/imgs/banner2.jpg";
-import graduates from "@assets/imgs/graduados-oratoria.png";
+import color from "@assets/imgs/mosaico/mosaico-color.webp";
+import amarillo from "@assets/imgs/mosaico/mosaico-amarillo.webp";
+import { mosaicLetters, mosaicRing, mosaicShape } from "../../data/heroMosaic";
+
+// El mosaico es una sola imagen (12 x 5 fotos) ya recortada con la silueta del logo.
+// Cada pieza muestra su pedacito de esa imagen, vuela a su lugar y al final aparece el logo.
+const cols = 12;
+const rows = 5;
+const pieces = Array.from({ length: cols * rows }, (_, i) => {
+  const c = i % cols;
+  const r = Math.floor(i / cols);
+  // Posición inicial "aleatoria" pero siempre igual, para que el HTML no cambie en cada build.
+  const a = Math.sin(i * 12.9898) * 43758.5453;
+  const b = Math.sin(i * 78.233) * 12543.123;
+  const ra = a - Math.floor(a);
+  const rb = b - Math.floor(b);
+  return {
+    pos: `${(c / (cols - 1)) * 100}% ${(r / (rows - 1)) * 100}%`,
+    style: `--x:${Math.round((ra - 0.5) * 340)}%;--y:${Math.round((rb - 0.5) * 420)}%;--g:${Math.round((ra - 0.5) * 50)}deg;--d:${(0.1 + rb * 0.7).toFixed(2)}s;--w:${(c * 0.07 + Math.abs(r - 2) * 0.05).toFixed(2)}s`,
+  };
+});
 ---
 
-<section id="curso" class="bg-white">
-  <div class="container mx-auto grid min-h-[calc(100vh-4rem)] items-center gap-10 px-6 py-14 lg:min-h-[calc(100vh-6rem)] lg:grid-cols-[0.9fr_1.1fr] lg:px-8 lg:py-20">
+<section id="curso" class="overflow-x-clip bg-white">
+  <div class="container mx-auto grid items-center gap-12 px-6 py-14 lg:min-h-[calc(100vh-6rem)] lg:grid-cols-[0.85fr_1.15fr] lg:gap-14 lg:px-8 lg:py-20">
     <div class="max-w-2xl">
       <span class="eco-eyebrow">Escuela de comunicación y oratoria</span>
-      <h1 class="mt-5 text-4xl font-black leading-[0.95] sm:text-5xl lg:text-6xl">
+      <h1 class="mt-5 text-4xl font-black leading-[1] sm:text-5xl lg:text-[2.6rem] xl:text-5xl">
         Aprende a hablar en público con claridad, presencia y autenticidad
       </h1>
       <p class="mt-5 max-w-xl text-base leading-7 text-black/70 lg:text-lg">
@@ -23,45 +41,70 @@ import graduates from "@assets/imgs/graduados-oratoria.png";
       </div>
     </div>
 
-    <div class="hero-photos relative overflow-hidden rounded-lg shadow-[0_18px_60px_rgba(0,0,0,0.16)]">
-      <Image
-        src={banner}
-        alt="Alumnos de ECO sosteniendo reconocimientos"
-        class="block aspect-video w-full object-cover"
-        widths={[480, 768, 1200]}
-        sizes="(min-width: 1024px) 55vw, 100vw"
-        loading="eager"
-        fetchpriority="high"
-      />
-      <Image
-        src={graduates}
-        alt="Alumnos de ECO con sus certificados del curso Dominando la oratoria"
-        class="hero-photo-next absolute inset-0 h-full w-full object-cover"
-        widths={[480, 768, 1200]}
-        sizes="(min-width: 1024px) 55vw, 100vw"
-        loading="eager"
-      />
-    </div>
+    <figure class="-mx-3 sm:mx-0">
+      <div
+        class="mosaic"
+        role="img"
+        aria-label="Logo de ECO formado por fotos de alumnas y alumnos con su certificado del curso"
+        style={`--color:url("${color.src}")`}
+      >
+        <div class="pieces">
+          {pieces.map((p) => <i style={`${p.style};background-position:${p.pos}`} />)}
+        </div>
+        <div class="logo">
+          <svg viewBox="0 -0.75 90 37.5" aria-hidden="true"><path d={mosaicShape} fill="#FFDC5E" /></svg>
+          <img src={amarillo.src} width={amarillo.width} height={amarillo.height} alt="" decoding="async" />
+          <svg viewBox="0 -0.75 90 37.5" aria-hidden="true">
+            {mosaicLetters.map((d) => <path d={d} fill="#151515" />)}
+          </svg>
+        </div>
+        <svg class="contour" viewBox="0 -0.75 90 37.5" aria-hidden="true"><path d={mosaicRing} fill="#FFC80F" /></svg>
+      </div>
+      <figcaption class="mt-5 text-center text-base text-black/60">
+        <strong class="font-black text-black">Más de 300 personas</strong> ya tomaron el curso.
+      </figcaption>
+    </figure>
   </div>
 </section>
 
 <style>
-  .hero-photo-next {
-    opacity: 0;
-    animation: photo-fade 12s ease-in-out infinite;
+  .mosaic { position: relative; aspect-ratio: 12 / 5; }
+  .pieces { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(12, 1fr); grid-template-rows: repeat(5, 1fr); }
+  .pieces i {
+    background-image: var(--color);
+    background-size: 1200% 500%;
+    background-repeat: no-repeat;
+    animation: gather 1.3s cubic-bezier(0.2, 0.9, 0.25, 1) var(--d) backwards, echo 12s ease-in-out calc(3s + var(--w)) infinite;
   }
+  .logo, .logo > *, .contour { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .logo { animation: reveal 12s ease-in-out 3s infinite both; transition: opacity 0.4s; }
+  .contour { animation: appear 0.8s ease-out 1.9s backwards; }
 
-  /* Each photo stays visible for five seconds, with one-second crossfades. */
-  @keyframes photo-fade {
-    0%, 41.667%, 100% { opacity: 0; }
-    50%, 91.667% { opacity: 1; }
+  /* Las fotos llegan sueltas y se acomodan en su lugar. */
+  @keyframes gather {
+    from { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--g)) scale(0.7); }
+    35% { opacity: 1; }
   }
-
-  .hero-photos:hover .hero-photo-next {
-    animation-play-state: paused;
+  /* Ciclo de 12 s: el logo aparece, se queda y regresa a las fotos a color. */
+  @keyframes reveal {
+    0%, 62%, 100% { opacity: 0; }
+    8%, 52% { opacity: 1; }
   }
+  /* Una onda de izquierda a derecha, como un eco, cuando vuelven las fotos. */
+  @keyframes echo {
+    0%, 64%, 74%, 100% { transform: none; }
+    69% { transform: scale(0.88); }
+  }
+  @keyframes appear { from { opacity: 0; } }
 
+  /* Al pasar el cursor se ven las personas a color. */
+  @media (hover: hover) {
+    .mosaic:hover .logo { visibility: hidden; }
+    .mosaic:hover .pieces i { animation-play-state: paused; }
+    .pieces i:hover { position: relative; z-index: 1; scale: 1.35; }
+    .pieces i { transition: scale 0.2s ease-out; }
+  }
   @media (prefers-reduced-motion: reduce) {
-    .hero-photo-next { animation: none; }
+    .pieces i, .logo, .contour { animation: none; }
   }
 </style>

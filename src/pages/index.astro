@@ -13,12 +13,14 @@ import Instructor from "@components/home/Instructor.astro";
 import LeadCapture from "@components/home/LeadCapture.astro";
 import FinalCta from "@components/home/FinalCta.astro";
 import Footer from "@components/home/Footer.astro";
+import mosaico from "@assets/imgs/mosaico/mosaico-color.webp";
 ---
 
 <Layout
   title="ECO | Escuela de Comunicación y Oratoria"
   description="Aprende a hablar en público con claridad, presencia y autenticidad. Cursos de oratoria y comunicación en CDMX, Guadalajara, Monterrey y en línea."
 >
+  <link slot="head" rel="preload" as="image" href={mosaico.src} type="image/webp" fetchpriority="high" />
   <Hero />
   <CourseDates />
   <Manifesto />
