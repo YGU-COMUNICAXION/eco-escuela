@@ -1,21 +1,15 @@
 ---
-import { courseCities } from "../data/courseSessions";
-const announcements = [
-  "Nuevas fechas: diciembre 2026 y enero 2027",
-  courseCities.map(({ city }) => city).join(" · "),
-  "Consulta fechas, horarios y disponibilidad",
-  "Curso Intensivo de Oratoria y Comunicación",
-];
-
-const loopItems = [...announcements, ...announcements, ...announcements];
+const announcement = "¡Acabamos de abrir nuevas fechas!";
+// El texto se repite para que la barra se llene; la animación avanza un tercio y vuelve a empezar.
+const loopItems = Array.from({ length: 18 }, () => announcement);
 ---
 
 <section class="overflow-hidden bg-[#151515] py-3 text-primary" aria-label="Anuncios">
   <div class="announcement-track flex w-max items-center gap-10 whitespace-nowrap">
     {
-      loopItems.map((item) => (
-        <div class="flex items-center gap-10 text-sm font-black uppercase tracking-[0.18em]">
-          <a href="/#fechas" class="hover:underline focus-visible:underline">{item}</a>
+      loopItems.map((item, i) => (
+        <div aria-hidden={i > 0 ? "true" : undefined} class="flex items-center gap-10 text-sm font-black uppercase tracking-[0.18em]">
+          <a href="/#fechas" tabindex={i > 0 ? -1 : undefined} class="hover:underline focus-visible:underline">{item}</a>
           <span aria-hidden="true" class="size-2 rounded-full bg-primary"></span>
         </div>
       ))
