@@ -1,0 +1,10 @@
+---
+import { courseWhatsapp, enrollLink } from "../data/courseSessions";
+const { city, session } = Astro.props;
+const detail = `${city}, ${session.dates}, ${session.hours}`;
+---
+
+<div class="mt-4 grid gap-2.5">
+  <a data-enroll-start={session.start} class="eco-button eco-button-primary w-full px-4 text-sm" href={enrollLink(session.airtableId)} target="_blank" rel="noopener noreferrer" aria-label={`Inscribirme: ${detail}`}>Inscribirme</a>
+  <a class="eco-button eco-button-outline w-full px-4 text-sm" href={courseWhatsapp(city, session.dates, session.hours)} target="_blank" rel="noopener noreferrer" aria-label={`Pedir más información por WhatsApp: ${detail}`}>Pedir más información</a>
+</div>

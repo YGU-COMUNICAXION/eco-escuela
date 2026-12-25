@@ -4,7 +4,8 @@ import Layout from "@layouts/Layout.astro";
 import Companies from "@components/home/Companies.astro";
 import Footer from "@components/home/Footer.astro";
 import quoteIcon from "@assets/svgs/comillas.svg";
-import { courseCities, courseOffer, courseWhatsapp, formatPrice, whatsappLink } from "../data/courseSessions";
+import { courseCities, courseOffer, formatPrice, whatsappLink } from "../data/courseSessions";
+import SessionButtons from "../components/SessionButtons.astro";
 import { modules, formatCards, cursoTestimonials, faqGroups, closingQuotes } from "../data/cursoContent";
 
 const upcomingAll = courseCities
@@ -294,7 +295,7 @@ const faqSchema = {
                 <li data-session-end={s.end} class="py-6 first:pt-0 last:pb-0">
                   <p class="text-xl font-black leading-snug"><time datetime={s.start}>{s.dates}</time></p>
                   <p class="mt-1 text-base leading-7">{s.hours}</p>
-                  <a class="eco-button eco-button-primary mt-4 w-full px-4 text-sm" href={courseWhatsapp(city, s.dates, s.hours)} target="_blank" rel="noopener noreferrer">Inscribirme</a>
+                  <SessionButtons city={city} session={s} />
                 </li>
               ))}
             </ul>

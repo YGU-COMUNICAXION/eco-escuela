@@ -86,6 +86,10 @@ const organization = {
         document.querySelectorAll<HTMLElement>("[data-session-end]").forEach((el) => {
           if ((el.dataset.sessionEnd ?? "") < today) el.remove();
         });
+        // Un grupo que ya empezó no acepta inscripciones en el formulario; se queda solo el botón de información.
+        document.querySelectorAll<HTMLElement>("[data-enroll-start]").forEach((el) => {
+          if ((el.dataset.enrollStart ?? "") <= today) el.remove();
+        });
         document.querySelectorAll<HTMLElement>("[data-session-city]").forEach((el) => {
           if (!el.querySelector("[data-session-end]")) el.remove();
         });
