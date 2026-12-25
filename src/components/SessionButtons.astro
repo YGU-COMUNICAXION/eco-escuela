@@ -1,10 +1,18 @@
 ---
-import { courseWhatsapp, enrollLink } from "../data/courseSessions";
+import { courseWhatsapp, enrollLink, waitlistWhatsapp } from "../data/courseSessions";
 const { city, session } = Astro.props;
 const detail = `${city}, ${session.dates}, ${session.hours}`;
 ---
 
-<div class="mt-4 grid gap-2.5">
-  <a data-enroll-start={session.start} class="eco-button eco-button-primary w-full px-4 text-sm" href={enrollLink(session.airtableId)} target="_blank" rel="noopener noreferrer" aria-label={`Inscribirme: ${detail}`}>Inscribirme</a>
-  <a class="eco-button eco-button-outline w-full px-4 text-sm" href={courseWhatsapp(city, session.dates, session.hours)} target="_blank" rel="noopener noreferrer" aria-label={`Pedir más información por WhatsApp: ${detail}`}>Pedir más información</a>
+{/* "is-full" se pone solo cuando Airtable dice que el grupo está lleno (Layout.astro) o a mano con full: true en courseSessions.ts. */}
+<div data-group={session.airtableId} class:list={["session-cta mt-4 grid gap-2.5", { "is-full": session.full }]}>
+  <div data-enroll-start={session.start}>
+    <a class="when-open eco-button eco-button-primary w-full px-4 text-sm" href={enrollLink(session.airtableId)} target="_blank" rel="noopener noreferrer" aria-label={`Inscribirme: ${detail}`}>Inscribirme</a>
+    <div class="when-full relative">
+      <span class="eco-button eco-button-primary w-full px-4 text-sm opacity-35" aria-hidden="true">Inscribirme</span>
+      <span class="stamp">Cupo lleno</span>
+    </div>
+  </div>
+  <a class="when-open eco-button eco-button-outline w-full px-4 text-sm" href={courseWhatsapp(city, session.dates, session.hours)} target="_blank" rel="noopener noreferrer" aria-label={`Pedir más información por WhatsApp: ${detail}`}>Pedir más información</a>
+  <a class="when-full eco-button eco-button-outline w-full px-4 text-sm" href={waitlistWhatsapp(city, session.dates, session.hours)} target="_blank" rel="noopener noreferrer" aria-label={`Unirme a la lista de espera por WhatsApp: ${detail}`}>Unirme a la lista de espera</a>
 </div>

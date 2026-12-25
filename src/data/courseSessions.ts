@@ -30,6 +30,9 @@ export const enrollLink = (airtableId: string) =>
 export const courseWhatsapp = (city: string, dates: string, hours: string) =>
   `https://wa.me/525530281898?text=${encodeURIComponent(`Hola, me interesa el Curso Intensivo de Oratoria y Comunicación ${city === "En línea" ? "en línea" : `en ${city}`}, del ${dates}, de ${hours}. ¿Me pueden dar más información?`)}`;
 
+export const waitlistWhatsapp = (city: string, dates: string, hours: string) =>
+  `https://wa.me/525530281898?text=${encodeURIComponent(`Hola, quiero unirme a la lista de espera del Curso Intensivo de Oratoria y Comunicación ${city === "En línea" ? "en línea" : `en ${city}`}, del ${dates}, de ${hours}.`)}`;
+
 export const whatsappLink = (text: string) => `https://wa.me/525530281898?text=${encodeURIComponent(text)}`;
 
 export const formatPrice = (price: number) => `$${price.toLocaleString("es-MX")}`;
