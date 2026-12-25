@@ -88,14 +88,30 @@ const organization = {
         });
         // Un grupo que ya empezó no acepta inscripciones en el formulario; se queda solo el botón de información.
         document.querySelectorAll<HTMLElement>("[data-enroll-start]").forEach((el) => {
-          if ((el.dataset.enrollStart ?? "") <= today) el.remove();
+          if ((el.dataset.enrollStart ?? "") > today) return;
+          el.closest("[data-group]")?.classList.remove("is-full");
+          el.remove();
         });
         document.querySelectorAll<HTMLElement>("[data-session-city]").forEach((el) => {
           if (!el.querySelector("[data-session-end]")) el.remove();
         });
       };
-      hidePastSessions();
-      document.addEventListener("astro:page-load", hidePastSessions);
+      // Pone la estampa "Cupo lleno" en los grupos que Airtable marca como llenos. Si falla, el sitio se queda como está.
+      const markFullGroups = async () => {
+        if (!document.querySelector("[data-group]")) return;
+        try {
+          const res = await fetch("/api/cupos");
+          if (!res.ok) return;
+          const { full } = (await res.json()) as { full: string[] };
+          document.querySelectorAll<HTMLElement>("[data-group]").forEach((el) => {
+            if (full.includes(el.dataset.group ?? "") && el.querySelector("[data-enroll-start]")) el.classList.add("is-full");
+          });
+        } catch {}
+      };
+      document.addEventListener("astro:page-load", () => {
+        hidePastSessions();
+        markFullGroups();
+      });
     </script>
   </body>
 </html>

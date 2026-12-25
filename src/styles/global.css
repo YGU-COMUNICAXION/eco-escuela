@@ -75,6 +75,31 @@
     color: #151515;
   }
 
+  .session-cta:not(.is-full) .when-full,
+  .session-cta.is-full .when-open {
+    display: none;
+  }
+
+  .stamp {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-6deg);
+    border: 3px solid #151515;
+    border-radius: 0.4rem;
+    outline: 1.5px solid #151515;
+    outline-offset: -7px;
+    background: #ffffff;
+    padding: 0.7rem 1.3rem;
+    font-size: 1.15rem;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: #151515;
+  }
+
   .eco-section {
     padding-block: clamp(4rem, 8vw, 7rem);
   }
