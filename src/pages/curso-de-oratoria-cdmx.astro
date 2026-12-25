@@ -1,0 +1,214 @@
+---
+import { Image } from "astro:assets";
+import Layout from "@layouts/Layout.astro";
+import Footer from "@components/home/Footer.astro";
+import quoteIcon from "@assets/svgs/comillas.svg";
+import SessionButtons from "../components/SessionButtons.astro";
+import { courseCities, courseOffer, formatPrice, whatsappLink } from "../data/courseSessions";
+
+const url = "https://escuelaeco.com/curso-de-oratoria-cdmx/";
+const today = new Date().toISOString().slice(0, 10);
+const sessions = (courseCities.find((c) => c.city === "CDMX")?.sessions ?? []).filter((s) => s.end >= today);
+const isWeekend = (start: string) => [0, 6].includes(new Date(`${start}T12:00:00Z`).getUTCDay());
+const wa = whatsappLink("Hola, me interesa el Curso Intensivo de Oratoria y Comunicación en CDMX. ¿Me pueden dar más información?");
+
+const facts = [
+  ["Zonas", "Santa Fe y la Condesa"],
+  ["Cupo", `Máximo ${courseOffer.maxPeople} personas`],
+  ["Precio", `${formatPrice(courseOffer.price)} MXN`],
+  ["Para apartar", `${formatPrice(courseOffer.deposit)} MXN`],
+];
+
+const learn = [
+  ["Lo que sientes", "Entender de dónde vienen los nervios y qué hacer con ellos, en lugar de pelearte con ellos."],
+  ["Lo que se ve", "Postura, ademanes, contacto visual y cómo ocupar el espacio cuando hablas."],
+  ["Lo que se escucha", "Ritmo, tono, volumen, pausas, respiración y esas muletillas que ya conoces."],
+  ["Lo que dices", "Ordenar una idea, contarla como historia y decir lo difícil con asertividad."],
+];
+
+// Fragmentos textuales de reseñas públicas en Google de alumnos de grupos de CDMX (sep y oct 2026).
+const reviews = [
+  ["Me llevo muchos aprendizajes y la práctica ayudó a poder salir del curso ya con una mejora notable en mis presentaciones.", "Fiorella O."],
+  ["Me brindó herramientas prácticas e inmediatas para potenciar mi comunicación en roles directivos y de liderazgo.", "Gaby M."],
+  ["Me ayudó a ganar confianza para hablar en público. Yair es una gran persona y crea un ambiente cómodo, empático y muy humano para aprender y practicar.", "Ximena M."],
+  ["Lo que vas a conocer no solo te va a ayudar a ser un mejor orador, sino también a tener una comunicación más asertiva.", "Jessica P."],
+];
+
+const faqs = [
+  ["¿Cuánto cuesta el curso de oratoria en CDMX?", `El curso presencial cuesta ${formatPrice(courseOffer.price)} MXN e incluye snacks y bebidas. Apartas tu lugar con ${formatPrice(courseOffer.deposit)} MXN y el resto lo liquidas a más tardar en la primera sesión. Con tarjetas mexicanas también puedes pagar a meses sin intereses.`],
+  ["¿En qué zona de la ciudad se imparte?", "En Santa Fe o en la Condesa, según el grupo. Al inscribirte te confirmamos la dirección exacta por WhatsApp."],
+  ["¿Hay estacionamiento?", "En la sede de Santa Fe, sí. En la Condesa corre por tu cuenta, así que conviene llegar en transporte público, taxi o aplicación."],
+  ["¿Me conviene más el fin de semana o entre semana?", "El contenido es el mismo. El fin de semana lo vives de corrido en dos días. Entre semana se reparte en sesiones más cortas, para que puedas combinarlo con el trabajo."],
+  ["¿Y si me da mucho miedo hablar en público?", "Estás en el lugar correcto. No necesitas experiencia previa: el grupo es de máximo 8 personas, se avanza paso a paso y todos están ahí para practicar."],
+  ["¿Puedo tomarlo si no vivo en la Ciudad de México?", `Sí. Puedes venir a un grupo de fin de semana o tomarlo en línea y en vivo por ${formatPrice(courseOffer.onlinePrice)} MXN.`],
+];
+
+const courseSchema = {
+  "@context": "https://schema.org",
+  "@type": "Course",
+  name: "Curso de oratoria en CDMX",
+  description: "Curso intensivo y presencial de oratoria y comunicación en la Ciudad de México. Grupos de máximo 8 personas y 80% práctica.",
+  url,
+  inLanguage: "es",
+  provider: { "@type": "EducationalOrganization", name: "ECO, Escuela de Comunicación y Oratoria", url: "https://escuelaeco.com" },
+  offers: { "@type": "Offer", category: "Presencial", price: courseOffer.price, priceCurrency: "MXN", url },
+  hasCourseInstance: sessions.map((s) => ({
+    "@type": "CourseInstance",
+    courseMode: "Onsite",
+    startDate: s.start,
+    endDate: s.end,
+    location: { "@type": "Place", name: "ECO en Ciudad de México", address: { "@type": "PostalAddress", addressLocality: "Ciudad de México", addressCountry: "MX" } },
+    instructor: { "@type": "Person", name: "Yair Unikel" },
+  })),
+};
+const breadcrumbs = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Inicio", item: "https://escuelaeco.com/" },
+    { "@type": "ListItem", position: 2, name: "Curso de oratoria", item: "https://escuelaeco.com/curso-de-oratoria/" },
+    { "@type": "ListItem", position: 3, name: "CDMX", item: url },
+  ],
+};
+---
+
+<Layout
+  title="Curso de oratoria en CDMX, presencial | ECO"
+  description={`Curso de oratoria presencial en CDMX, en Santa Fe y la Condesa. Grupos de máximo 8 personas y 80% práctica. ${formatPrice(courseOffer.price)} MXN. Consulta fechas e inscríbete.`}
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(courseSchema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbs)} />
+  </Fragment>
+
+  <!-- 1. Hero -->
+  <section class="bg-white">
+    <div class="container mx-auto grid items-center gap-10 px-6 py-14 lg:grid-cols-[1.15fr_0.85fr] lg:px-8 lg:py-20">
+      <div class="max-w-2xl">
+        <span class="eco-eyebrow !text-[#151515]">Presencial · Ciudad de México</span>
+        <h1 class="mt-5 text-4xl font-black leading-[0.98] sm:text-5xl lg:text-6xl">Curso de oratoria en CDMX</h1>
+        <p class="mt-5 max-w-xl text-lg leading-8 text-black/70">Aprende a hablar en público practicando, no tomando apuntes. Un curso intensivo en grupos muy pequeños, donde hablas desde el primer día y recibes retroalimentación directa cada vez que lo haces.</p>
+        <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+          <a class="eco-button eco-button-primary" href="#fechas">Ver fechas e inscribirme</a>
+          <a class="eco-button eco-button-outline" href={wa} target="_blank" rel="noopener noreferrer">Pedir más información</a>
+        </div>
+      </div>
+      <dl class="grid gap-px overflow-hidden rounded-2xl bg-white/15 text-white sm:grid-cols-2">
+        {facts.map(([k, v]) => (
+          <div class="bg-[#151515] p-6 sm:p-7">
+            <dt class="text-xs font-black uppercase tracking-wider text-primary">{k}</dt>
+            <dd class="mt-2 text-xl font-black leading-snug">{v}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <!-- 2. Fechas -->
+  <section id="fechas" class="eco-section scroll-mt-24 bg-[#151515] text-white">
+    <div class="container mx-auto px-6 lg:px-8">
+      <span class="text-xs font-black uppercase tracking-[0.16em] text-primary">Fechas e inscripción</span>
+      <h2 class="mt-4 text-4xl font-black leading-[1.05] sm:text-5xl">Próximos grupos en CDMX</h2>
+      <ul class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {sessions.map((s) => (
+          <li data-session-end={s.end} class="date-card flex flex-col rounded-2xl bg-[#f7f7f5] p-6 text-[#151515] sm:p-7">
+            <p class="text-xs font-black uppercase tracking-wider text-black/50">{isWeekend(s.start) ? "Fin de semana" : "Entre semana"}</p>
+            <h3 class="mt-2 text-xl font-black leading-snug"><time datetime={s.start}>{s.dates}</time></h3>
+            <p class="mb-2 mt-1 leading-7">{s.hours}</p>
+            <div class="mt-auto"><SessionButtons city="CDMX" session={s} /></div>
+          </li>
+        ))}
+      </ul>
+      <p class="mt-8 text-base leading-7 text-white/75">¿No te cuadran las fechas? <a class="font-bold text-primary underline underline-offset-4" href="/curso-de-oratoria#no-te-cuadran">Déjanos tus datos</a> y te avisamos cuando abramos nuevos grupos.</p>
+    </div>
+  </section>
+
+  <!-- 3. Formato y zonas -->
+  <section class="eco-section bg-[#f7f7f5]">
+    <div class="container mx-auto grid gap-12 px-6 lg:grid-cols-2 lg:gap-16 lg:px-8">
+      <div>
+        <h2 class="text-3xl font-black leading-tight sm:text-4xl">Dos formatos, según tu semana</h2>
+        <div class="mt-7 space-y-6 text-lg leading-8 text-black/75">
+          <p><strong class="block text-xl text-black">Fin de semana</strong>Sábado y domingo, de corrido. Para meterte de lleno y salir el domingo con otra forma de hablar.</p>
+          <p><strong class="block text-xl text-black">Entre semana</strong>Repartido en sesiones más cortas, por la mañana o por la tarde. Para practicar, irte a dormir con lo aprendido y volver al día siguiente a probarlo.</p>
+        </div>
+      </div>
+      <div>
+        <h2 class="text-3xl font-black leading-tight sm:text-4xl">Dónde damos el curso</h2>
+        <div class="mt-7 space-y-6 text-lg leading-8 text-black/75">
+          <p><strong class="block text-xl text-black">Santa Fe</strong>Al poniente de la ciudad. Tiene estacionamiento, así que es la más cómoda si llegas en coche.</p>
+          <p><strong class="block text-xl text-black">La Condesa</strong>Céntrica y fácil de alcanzar en transporte público, bici o caminando.</p>
+          <p class="text-base leading-7 text-black/60">La sede depende del grupo. Te confirmamos la dirección exacta por WhatsApp al inscribirte.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Qué se entrena -->
+  <section class="eco-section bg-white">
+    <div class="container mx-auto px-6 lg:px-8">
+      <h2 class="max-w-3xl text-3xl font-black leading-tight sm:text-4xl">Qué vas a practicar</h2>
+      <p class="mt-4 max-w-2xl text-lg leading-8 text-black/70">El 80% del tiempo es práctica. Y al final hay un módulo abierto: el tema lo elige tu grupo.</p>
+      <ul class="mt-10 grid gap-5 sm:grid-cols-2">
+        {learn.map(([t, d]) => (
+          <li class="rounded-2xl bg-[#f7f7f5] p-7"><h3 class="text-xl font-black">{t}</h3><p class="mt-2 leading-7 text-black/70">{d}</p></li>
+        ))}
+      </ul>
+      <a class="mt-8 inline-block text-lg font-bold underline underline-offset-4" href="/curso-de-oratoria#modulos">Ver el programa completo</a>
+    </div>
+  </section>
+
+  <!-- 5. Reseñas -->
+  <section class="eco-section bg-[#f2f2f2]">
+    <div class="container mx-auto px-6 lg:px-8">
+      <h2 class="text-3xl font-black leading-tight sm:text-4xl">Lo que dicen alumnos de nuestros grupos en CDMX</h2>
+      <div class="mt-16 grid items-start gap-x-6 gap-y-14 md:grid-cols-2">
+        {reviews.map(([q, n]) => (
+          <figure class="relative rounded-xl bg-white px-7 pb-7 pt-14">
+            <Image src={quoteIcon} alt="" class="absolute -top-7 left-7 h-14 w-14" />
+            <blockquote class="text-base italic leading-7 text-black/75">{q}</blockquote>
+            <figcaption class="mt-5"><span class="block font-black">{n}</span><span class="mt-1 block text-sm text-black/60">Reseña en Google</span></figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Quién lo imparte -->
+  <section class="bg-primary py-14 lg:py-16">
+    <div class="container mx-auto grid items-center gap-8 px-6 lg:grid-cols-[1.4fr_0.6fr] lg:px-8">
+      <div>
+        <h2 class="text-3xl font-black leading-tight sm:text-4xl">Lo imparte Yair Unikel</h2>
+        <p class="mt-4 max-w-2xl text-lg leading-8">Fundador de ECO. Formó parte del equipo nacional de debate en México, tiene una maestría en imagen pública y lleva más de una década trabajando la comunicación con empresas, universidades y personas. Más de 300 ya tomaron el curso.</p>
+      </div>
+      <a class="eco-button eco-button-dark lg:justify-self-end" href="/curso-de-oratoria#carta">Conoce su historia</a>
+    </div>
+  </section>
+
+  <!-- 7. Preguntas -->
+  <section class="eco-section bg-white">
+    <div class="container mx-auto max-w-4xl px-6 lg:px-8">
+      <h2 class="text-3xl font-black leading-tight sm:text-4xl">Preguntas sobre el curso en CDMX</h2>
+      <div class="mt-8 divide-y divide-black/10 border-y border-black/10">
+        {faqs.map(([q, a]) => (
+          <details class="faq group py-5">
+            <summary class="flex cursor-pointer list-none items-start justify-between gap-6 text-lg font-black leading-snug">
+              {q}
+              <span class="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-lg leading-none transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+            </summary>
+            <p class="mt-3 pr-12 text-base leading-7 text-black/70">{a}</p>
+          </details>
+        ))}
+      </div>
+      <p class="mt-8 text-lg leading-8 text-black/70">¿Es para tu equipo? También damos <a class="font-bold text-black underline underline-offset-4" href="/empresas">programas de comunicación para empresas</a>.</p>
+      <div class="mt-10"><a class="eco-button eco-button-primary" href="#fechas">Ver fechas e inscribirme</a></div>
+    </div>
+  </section>
+
+  <Footer />
+</Layout>
+
+<style>
+  .date-card { border-top: 4px solid var(--color-primary); }
+  .faq summary::-webkit-details-marker { display: none; }
+</style>

@@ -13,7 +13,7 @@ const { title = "ECO | Escuela de Comunicación y Oratoria", description = "", o
 const site = "https://escuelaeco.com";
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 const canonical = site + (path === "/" ? "/" : path + "/");
-const ogSlugs = ["curso-de-oratoria", "empresas", "programas", "sesiones-privadas", "contacto"];
+const ogSlugs = ["curso-de-oratoria", "curso-de-oratoria-cdmx", "empresas", "programas", "sesiones-privadas", "contacto"];
 const slug = path.split("/")[1] || "home";
 const image = site + (ogImage ?? `/og/${ogSlugs.includes(slug) ? slug : "home"}.png`);
 const organization = {
@@ -85,6 +85,10 @@ const organization = {
         const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Mexico_City", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
         document.querySelectorAll<HTMLElement>("[data-session-end]").forEach((el) => {
           if ((el.dataset.sessionEnd ?? "") < today) el.remove();
+        });
+        // Un grupo que ya empezó no acepta inscripciones en el formulario; se queda solo el botón de información.
+        document.querySelectorAll<HTMLElement>("[data-enroll-start]").forEach((el) => {
+          if ((el.dataset.enrollStart ?? "") <= today) el.remove();
         });
         document.querySelectorAll<HTMLElement>("[data-session-city]").forEach((el) => {
           if (!el.querySelector("[data-session-end]")) el.remove();
