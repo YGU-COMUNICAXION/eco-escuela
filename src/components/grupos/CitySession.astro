@@ -1,6 +1,6 @@
 ---
 import SessionButtons from "../SessionButtons.astro";
-const { session: s } = Astro.props;
+const { city, session: s } = Astro.props;
 const weekend = s.start && [0, 6].includes(new Date(`${s.start}T12:00:00Z`).getUTCDay());
 ---
 
@@ -8,5 +8,5 @@ const weekend = s.start && [0, 6].includes(new Date(`${s.start}T12:00:00Z`).getU
   <p data-g="tipo" class="text-xs font-black uppercase tracking-wider text-black/50">{weekend ? "Fin de semana" : "Entre semana"}</p>
   <h3 class="mt-2 text-xl font-black leading-snug"><time data-g="fechas" datetime={s.start}>{s.dates}</time></h3>
   <p data-g="horas" class="mb-2 mt-1 leading-7">{s.hours}</p>
-  <div class="mt-auto"><SessionButtons city="CDMX" session={s} /></div>
+  <div class="mt-auto"><SessionButtons city={city} session={s} /></div>
 </li>

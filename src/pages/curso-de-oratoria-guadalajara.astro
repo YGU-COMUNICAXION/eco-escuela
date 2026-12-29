@@ -1,0 +1,23 @@
+---
+import CityLanding from "../components/grupos/CityLanding.astro";
+
+// Fragmentos textuales de reseñas públicas en Google de alumnos del grupo de Guadalajara (dic 2026).
+const reviews = [
+  ["Me permitió adquirir herramientas para comunicarme con mayor seguridad, confianza y claridad al hablar en público.", "Enrique S."],
+  ["Me ha ayudado a ganar confianza, organizar mis ideas y expresarme con mayor claridad.", "Ana F. H."],
+  ["Yair es un extraordinario maestro, humano, cariñoso y empático con los procesos de cada participante.", "Eliza F."],
+  ["Lleven el curso de Oratoria, es una increíble experiencia.", "Nathan C."],
+];
+---
+
+<CityLanding
+  city="Guadalajara"
+  slug="curso-de-oratoria-guadalajara"
+  zone="Providencia"
+  description="Curso de oratoria presencial en Guadalajara, en Providencia. Grupos de máximo 8 personas y 80% práctica. Consulta fechas, precio e inscríbete."
+  format={{ title: "Un fin de semana para practicar", text: "Sábado y domingo, de corrido. Para meterte de lleno y salir el domingo con otra forma de hablar." }}
+  venue={{ name: "Casa Copal, en Providencia", text: "Ahí es nuestro próximo grupo en Guadalajara." }}
+  reviewsTitle="Lo que dicen alumnos de nuestro grupo en Guadalajara"
+  reviews={reviews}
+  extraFaqs={[["¿En qué zona de Guadalajara se imparte?", "En Casa Copal, en Providencia. Al inscribirte te confirmamos la dirección exacta por WhatsApp."]]}
+/>
