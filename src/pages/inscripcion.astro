@@ -13,14 +13,14 @@ const deposit = formatPrice(courseOffer.deposit);
 
 <Layout
   title="Inscripción | Curso Intensivo de Oratoria y Comunicación | ECO"
-  description="Inscríbete al Curso Intensivo de Oratoria y Comunicación de ECO. Elige tu grupo, deja tus datos y aparta tu lugar."
+  description="Inscríbete al Curso Intensivo de Oratoria y Comunicación de ECO. Elige tu grupo y deja tus datos."
   ogImage="/og/curso-de-oratoria.png"
 >
   <section class="bg-[#f7f7f5] py-12 lg:py-20">
     <div class="container mx-auto max-w-2xl px-6">
       <div id="ins-paso-1">
         <h1 class="text-4xl font-black leading-none sm:text-5xl">Inscríbete</h1>
-        <p class="mt-4 text-lg leading-8 text-black/70">Curso Intensivo de Oratoria y Comunicación. Elige tu grupo, deja tus datos y aparta tu lugar con {deposit} MXN.</p>
+        <p class="mt-4 text-lg leading-8 text-black/70">Curso Intensivo de Oratoria y Comunicación. Elige tu grupo y deja tus datos.</p>
 
         <form id="ins-form" name="Inscripcion" method="POST" action="/inscripcion/?enviado=1" data-astro-reload data-netlify="true" netlify-honeypot="bot-field" class="mt-8 grid gap-8">
           <input type="hidden" name="form-name" value="Inscripcion" />
@@ -61,10 +61,12 @@ const deposit = formatPrice(courseOffer.deposit);
       </div>
 
       <div id="ins-paso-2" class="hidden" tabindex="-1">
-        <h1 class="text-4xl font-black leading-none sm:text-5xl">Falta un paso: aparta tu lugar</h1>
-        <p class="mt-4 text-lg leading-8 text-black/70">Ya tenemos tus datos. Tu lugar queda garantizado cuando pagas el apartado.</p>
+        <h1 class="text-4xl font-black leading-none sm:text-5xl">¡Listo! Ya tenemos tus datos</h1>
+        <p class="mt-4 text-lg leading-8 text-black/70">Te escribimos por WhatsApp para ayudarte con lo que sigue.</p>
         <p id="ins-resumen" class="mt-6 rounded-xl bg-white px-5 py-4 text-lg font-black empty:hidden"></p>
-        <a data-pago class="eco-button eco-button-primary mt-6 w-full" href={depositLinks.mxn}>Pagar {deposit} MXN</a>
+        <h2 class="mt-10 text-xl font-black">¿Quieres asegurar tu lugar de una vez?</h2>
+        <p class="mt-2 text-base leading-7 text-black/70">Puedes apartarlo aquí. Tu lugar queda garantizado cuando pagas el apartado.</p>
+        <a data-pago class="eco-button eco-button-primary mt-5 w-full" href={depositLinks.mxn}>Pagar {deposit} MXN</a>
         <a data-pago class="eco-button eco-button-outline mt-3 w-full" href={depositLinks.usd}>Pagar USD {courseOffer.depositUsd} (extranjero)</a>
         <ul class="mt-8 list-disc space-y-2 pl-5 text-base leading-7 text-black/70">
           <li>El pago con tarjeta se hace en Stripe.</li>
