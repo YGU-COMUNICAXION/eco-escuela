@@ -75,6 +75,8 @@ const hidePast = () => {
   });
   document.querySelectorAll<HTMLElement>("[data-opcion]").forEach((el) => { if ((el.dataset.start ?? "") <= today) el.remove(); });
   document.querySelectorAll<HTMLElement>("[data-session-city]").forEach((el) => { if (!el.querySelector("[data-session-end]")) el.remove(); });
+  // En la página de una ciudad: aviso cuando no quedan fechas.
+  document.querySelectorAll<HTMLElement>("[data-vacio]").forEach((el) => { el.hidden = Boolean(document.querySelector(`[data-grupos="${el.dataset.vacio}"] [data-session-end]`)); });
 };
 
 const update = async () => {

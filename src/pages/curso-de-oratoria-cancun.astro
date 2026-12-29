@@ -1,0 +1,23 @@
+---
+import CityLanding from "../components/grupos/CityLanding.astro";
+
+// Fragmentos textuales de reseñas públicas en Google de alumnos de otros grupos (oct y nov 2026).
+const reviews = [
+  ["Se genera un ambiente de muchísima confianza que te permite atreverte, soltarte y aprender de verdad.", "Anna C."],
+  ["Te da herramientas muy prácticas que no solo sirven para hablar en público, sino para ganar seguridad y comunicar ideas de forma clara en el día a día.", "Rafael C."],
+  ["Más que aprender a hablar en público, es aprender a comunicar con intención, seguridad y propósito.", "Diana A."],
+  ["Me encantó poder desarrollar habilidades que no creía que tenía.", "Ana R."],
+];
+---
+
+<CityLanding
+  city="Cancún"
+  slug="curso-de-oratoria-cancun"
+  zone="Zona sur"
+  description="Curso de oratoria presencial en Cancún, en la zona sur. Grupos de máximo 8 personas y 80% práctica. Consulta fechas, precio e inscríbete."
+  format={{ title: "Tres tardes, después del trabajo", text: "Repartido en tres sesiones cortas entre semana. Para practicar, irte a dormir con lo aprendido y volver al día siguiente a probarlo." }}
+  venue={{ name: "Casa Akasha, en la zona sur", text: "Ahí es nuestro próximo grupo en Cancún." }}
+  reviewsTitle="Lo que dicen quienes ya tomaron el curso"
+  reviews={reviews}
+  extraFaqs={[["¿En qué zona de Cancún se imparte?", "En Casa Akasha, en la zona sur. Al inscribirte te confirmamos la dirección exacta por WhatsApp."]]}
+/>
