@@ -3,13 +3,12 @@ import { Image } from "astro:assets";
 import Layout from "@layouts/Layout.astro";
 import Footer from "@components/home/Footer.astro";
 import quoteIcon from "@assets/svgs/comillas.svg";
-import SessionButtons from "../components/SessionButtons.astro";
-import { courseCities, courseOffer, formatPrice, whatsappLink } from "../data/courseSessions";
+import CdmxItem from "../components/grupos/CdmxItem.astro";
+import { blankCity, courseCities, courseOffer, formatPrice, whatsappLink } from "../data/courseSessions";
 
 const url = "https://escuelaeco.com/curso-de-oratoria-cdmx/";
 const today = new Date().toISOString().slice(0, 10);
 const sessions = (courseCities.find((c) => c.city === "CDMX")?.sessions ?? []).filter((s) => s.end >= today);
-const isWeekend = (start: string) => [0, 6].includes(new Date(`${start}T12:00:00Z`).getUTCDay());
 const wa = whatsappLink("Hola, me interesa el Curso Intensivo de Oratoria y Comunicación en CDMX. ¿Me pueden dar más información?");
 
 const facts = [
@@ -97,7 +96,7 @@ const breadcrumbs = {
         {facts.map(([k, v]) => (
           <div class="bg-[#151515] p-6 sm:p-7">
             <dt class="text-xs font-black uppercase tracking-wider text-primary">{k}</dt>
-            <dd class="mt-2 text-xl font-black leading-snug">{v}</dd>
+            <dd class="mt-2 text-xl font-black leading-snug">{k === "Precio" ? <><span data-precio="presencial">{formatPrice(courseOffer.price)}</span> MXN</> : v}</dd>
           </div>
         ))}
       </dl>
@@ -109,15 +108,9 @@ const breadcrumbs = {
     <div class="container mx-auto px-6 lg:px-8">
       <span class="text-xs font-black uppercase tracking-[0.16em] text-primary">Fechas e inscripción</span>
       <h2 class="mt-4 text-4xl font-black leading-[1.05] sm:text-5xl">Próximos grupos en CDMX</h2>
-      <ul class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {sessions.map((s) => (
-          <li data-session-end={s.end} class="date-card flex flex-col rounded-2xl bg-[#f7f7f5] p-6 text-[#151515] sm:p-7">
-            <p class="text-xs font-black uppercase tracking-wider text-black/50">{isWeekend(s.start) ? "Fin de semana" : "Entre semana"}</p>
-            <h3 class="mt-2 text-xl font-black leading-snug"><time datetime={s.start}>{s.dates}</time></h3>
-            <p class="mb-2 mt-1 leading-7">{s.hours}</p>
-            <div class="mt-auto"><SessionButtons city="CDMX" session={s} /></div>
-          </li>
-        ))}
+      <ul data-grupos="CDMX" class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {sessions.map((s) => <CdmxItem session={s} />)}
+        <template><CdmxItem session={blankCity.sessions[0]} /></template>
       </ul>
       <p class="mt-8 text-base leading-7 text-white/75">¿No te cuadran las fechas? <a class="font-bold text-primary underline underline-offset-4" href="/curso-de-oratoria#no-te-cuadran">Déjanos tus datos</a> y te avisamos cuando abramos nuevos grupos.</p>
     </div>
@@ -209,6 +202,5 @@ const breadcrumbs = {
 </Layout>
 
 <style>
-  .date-card { border-top: 4px solid var(--color-primary); }
   .faq summary::-webkit-details-marker { display: none; }
 </style>

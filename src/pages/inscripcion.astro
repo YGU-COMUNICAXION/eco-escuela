@@ -1,0 +1,160 @@
+---
+import Layout from "@layouts/Layout.astro";
+import Footer from "@components/home/Footer.astro";
+import CityOptions from "@components/grupos/CityOptions.astro";
+import { airtableForm, blankCity, courseCities, courseOffer, depositLinks, formatPrice, whatsappLink } from "../data/courseSessions";
+
+const fieldClass =
+  "mt-2 w-full rounded-xl border border-black/15 bg-white px-4 py-3 text-base font-normal outline-none transition focus:border-black focus:ring-2 focus:ring-primary";
+const labelClass = "block text-sm font-black";
+const help = whatsappLink("Hola, me quiero inscribir al Curso Intensivo de Oratoria y Comunicación y necesito ayuda.");
+const deposit = formatPrice(courseOffer.deposit);
+---
+
+<Layout
+  title="Inscripción | Curso Intensivo de Oratoria y Comunicación | ECO"
+  description="Inscríbete al Curso Intensivo de Oratoria y Comunicación de ECO. Elige tu grupo, deja tus datos y aparta tu lugar."
+  ogImage="/og/curso-de-oratoria.png"
+>
+  <section class="bg-[#f7f7f5] py-12 lg:py-20">
+    <div class="container mx-auto max-w-2xl px-6">
+      <div id="ins-paso-1">
+        <h1 class="text-4xl font-black leading-none sm:text-5xl">Inscríbete</h1>
+        <p class="mt-4 text-lg leading-8 text-black/70">Curso Intensivo de Oratoria y Comunicación. Elige tu grupo, deja tus datos y aparta tu lugar con {deposit} MXN.</p>
+
+        <form id="ins-form" name="Inscripcion" method="POST" action="/inscripcion/?enviado=1" data-astro-reload data-netlify="true" netlify-honeypot="bot-field" class="mt-8 grid gap-8">
+          <input type="hidden" name="form-name" value="Inscripcion" />
+          <input type="hidden" name="grupo_nombre" />
+          <input type="hidden" name="whatsapp_clave" />
+          <input type="hidden" name="referencia" />
+          <p class="hidden"><label>No llenar: <input name="bot-field" /></label></p>
+
+          <fieldset>
+            <legend class="text-xl font-black">1. Elige tu grupo</legend>
+            <p id="ins-aviso" class="mt-3 hidden rounded-xl bg-primary/25 px-4 py-3 text-base" role="status">Ese grupo ya se llenó. Elige otra fecha.</p>
+            <p id="ins-sin-grupos" class="mt-3 hidden text-lg">Por ahora no hay grupos abiertos. <a class="font-bold underline underline-offset-4" href="/curso-de-oratoria#no-te-cuadran">Déjanos tus datos</a> y te avisamos.</p>
+            <div data-grupos>
+              {courseCities.map((c) => <CityOptions {...c} />)}
+              <template><CityOptions {...blankCity} /></template>
+            </div>
+          </fieldset>
+
+          <fieldset class="grid gap-5 sm:grid-cols-2">
+            <legend class="mb-5 text-xl font-black">2. Tus datos</legend>
+            <label class={labelClass}>Nombre<input class={fieldClass} name="nombre" autocomplete="given-name" maxlength="80" required /></label>
+            <label class={labelClass}>Apellido/s<input class={fieldClass} name="apellidos" autocomplete="family-name" maxlength="80" required /></label>
+            <label class={labelClass}>WhatsApp<input class={fieldClass} type="tel" name="whatsapp" autocomplete="tel" inputmode="tel" placeholder="55 1234 5678" maxlength="25" required /><span class="mt-1 block text-xs font-normal text-black/50">Si no es de México, incluye la clave de tu país.</span></label>
+            <label class={labelClass}>Correo<input class={fieldClass} type="email" name="correo" autocomplete="email" maxlength="120" required /></label>
+            <label class:list={[labelClass, "sm:col-span-2"]}>Ciudad donde vives<input class={fieldClass} name="ciudad" autocomplete="address-level2" maxlength="80" required /></label>
+          </fieldset>
+
+          <div>
+            <p id="ins-error" class="mb-4 hidden rounded-xl border border-red-700 bg-white px-4 py-3 text-base text-red-800" role="alert">
+              No pudimos guardar tu inscripción. Inténtalo otra vez o usa el <a class="font-bold underline" href={airtableForm} target="_blank" rel="noopener">formulario alterno</a>.
+            </p>
+            <button id="ins-enviar" type="submit" class="eco-button eco-button-primary w-full disabled:opacity-50">Continuar al pago del apartado</button>
+            <p class="mt-4 text-xs leading-5 text-black/50">Usamos tus datos para gestionar tu inscripción. Consulta el <a class="underline" href="/aviso-de-privacidad">aviso de privacidad</a>.</p>
+            <p class="mt-4 text-base">¿Dudas? <a class="font-bold underline underline-offset-4" href={help} target="_blank" rel="noopener">Escríbenos por WhatsApp</a></p>
+          </div>
+        </form>
+        <noscript><p class="mt-6">Para inscribirte sin JavaScript, usa <a class="font-bold underline" href={airtableForm}>este formulario</a>.</p></noscript>
+      </div>
+
+      <div id="ins-paso-2" class="hidden" tabindex="-1">
+        <h1 class="text-4xl font-black leading-none sm:text-5xl">Falta un paso: aparta tu lugar</h1>
+        <p class="mt-4 text-lg leading-8 text-black/70">Ya tenemos tus datos. Tu lugar queda garantizado cuando pagas el apartado.</p>
+        <p id="ins-resumen" class="mt-6 rounded-xl bg-white px-5 py-4 text-lg font-black empty:hidden"></p>
+        <a data-pago class="eco-button eco-button-primary mt-6 w-full" href={depositLinks.mxn}>Pagar {deposit} MXN</a>
+        <a data-pago class="eco-button eco-button-outline mt-3 w-full" href={depositLinks.usd}>Pagar USD {courseOffer.depositUsd} (extranjero)</a>
+        <ul class="mt-8 list-disc space-y-2 pl-5 text-base leading-7 text-black/70">
+          <li>El pago con tarjeta se hace en Stripe.</li>
+          <li>El resto se liquida a más tardar en la primera sesión, en efectivo o por transferencia.</li>
+          <li>Si avisas con al menos 10 días de anticipación que no puedes asistir, te reembolsamos el 100%. Con menos de 10 días no hay reembolso, pero puedes pasarte a otro grupo o transferir tu inscripción a otra persona.</li>
+        </ul>
+        <p class="mt-6 text-base">¿Prefieres pagar por transferencia? <a id="ins-transferencia" class="font-bold underline underline-offset-4" href={whatsappLink("Hola, me acabo de inscribir y quiero pagar mi apartado por transferencia.")} target="_blank" rel="noopener">Escríbenos por WhatsApp</a></p>
+      </div>
+    </div>
+  </section>
+
+  <Footer />
+</Layout>
+
+<script>
+  function initInscripcion() {
+    const form = document.getElementById("ins-form") as HTMLFormElement | null;
+    if (!form || form.dataset.listo) return;
+    form.dataset.listo = "1";
+    const $ = (id: string) => document.getElementById(id)!;
+    const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
+    const radios = () => [...form.querySelectorAll<HTMLInputElement>('input[name="grupo"]')];
+    const params = new URLSearchParams(location.search);
+
+    // Elige el grupo de la liga. Se repite cuando llegan los datos al día de Airtable.
+    let touched = false;
+    form.addEventListener("change", (e) => { if ((e.target as HTMLInputElement).name === "grupo") { touched = true; $("ins-aviso").classList.add("hidden"); } });
+    const sync = () => {
+      const all = radios();
+      const wanted = all.find((r) => r.dataset.slug === params.get("grupo"));
+      if (wanted && !touched) wanted.checked = !wanted.disabled;
+      if (wanted?.disabled && !touched) $("ins-aviso").classList.remove("hidden");
+      const open = all.some((r) => !r.disabled);
+      $("ins-sin-grupos").classList.toggle("hidden", open);
+      ($("ins-enviar") as HTMLButtonElement).disabled = !open;
+    };
+    sync();
+    document.addEventListener("eco:grupos", () => { if (form.isConnected) sync(); });
+
+    const pay = (nombre: string, ref: string) => {
+      $("ins-resumen").textContent = nombre;
+      // La referencia sale en Stripe y en Airtable: así se sabe de quién es cada pago.
+      if (ref) document.querySelectorAll<HTMLAnchorElement>("[data-pago]").forEach((a) => {
+        const url = new URL(a.href);
+        url.searchParams.set("client_reference_id", ref);
+        a.href = url.href;
+      });
+      $("ins-paso-1").classList.add("hidden");
+      $("ins-paso-2").classList.remove("hidden");
+      $("ins-paso-2").focus({ preventScroll: true });
+      window.scrollTo({ top: 0, behavior: "instant" });
+    };
+    if (params.get("enviado") === "1") pay("", "");
+
+    const phone = field("whatsapp");
+    phone.addEventListener("input", () => phone.setCustomValidity(""));
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const digits = phone.value.replace(/\D/g, "");
+      if (digits.length < 10 || digits.length > 15) {
+        phone.setCustomValidity("Escribe tu número completo, con al menos 10 dígitos.");
+        phone.reportValidity();
+        return;
+      }
+      const chosen = radios().find((r) => r.checked);
+      if (!chosen) return;
+      const ref = field("referencia").value || "ECO-" + [...crypto.getRandomValues(new Uint8Array(4))].map((n) => n.toString(16).padStart(2, "0")).join("").toUpperCase();
+      field("referencia").value = ref;
+      field("grupo_nombre").value = chosen.dataset.nombre ?? "";
+      field("whatsapp_clave").value = digits.slice(-10);
+      const button = $("ins-enviar") as HTMLButtonElement;
+      const text = button.textContent;
+      button.disabled = true;
+      button.textContent = "Guardando...";
+      $("ins-error").classList.add("hidden");
+      try {
+        const body = new URLSearchParams();
+        new FormData(form).forEach((v, k) => body.append(k, String(v)));
+        const res = await fetch("/inscripcion/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body });
+        if (!res.ok) throw new Error(String(res.status));
+        pay(chosen.dataset.nombre ?? "", ref);
+      } catch {
+        $("ins-error").classList.remove("hidden");
+      } finally {
+        button.disabled = false;
+        button.textContent = text;
+      }
+    });
+  }
+  initInscripcion();
+  document.addEventListener("astro:page-load", initInscripcion);
+</script>

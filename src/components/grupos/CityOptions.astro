@@ -1,0 +1,20 @@
+---
+import { cityPrice, courseOffer } from "../../data/courseSessions";
+const { city, online, sessions } = Astro.props;
+---
+
+<div data-session-city class="mt-5">
+  <p class="flex items-baseline justify-between gap-4 text-sm font-black">
+    <span data-g="ciudad">{city}</span>
+    <span class="font-normal text-black/60"><span data-g="precio">{cityPrice(sessions)}</span> MXN<span data-g="nota-online" hidden={!online}> / USD {courseOffer.onlinePriceUsd}</span></span>
+  </p>
+  <div data-lista class="mt-2 grid gap-2">
+    {sessions.map((s) => (
+      <label data-session-end={s.end} data-opcion data-start={s.start} class="flex min-h-14 cursor-pointer items-center gap-4 rounded-xl border border-black/15 bg-white px-4 py-3 transition has-checked:border-black has-checked:ring-2 has-checked:ring-primary has-disabled:cursor-not-allowed has-disabled:opacity-50 has-focus-visible:ring-2 has-focus-visible:ring-black">
+        <input data-g="opcion" type="radio" name="grupo" value={s.airtableId} data-slug={s.slug} data-nombre={`${city}, ${s.dates}, ${s.hours}`} disabled={s.full} required class="size-5 shrink-0 accent-black" />
+        <span class="grow"><span data-g="fechas" class="block font-black">{s.dates}</span><span data-g="horas" class="block text-sm text-black/60">{s.hours}</span></span>
+        <span data-g="lleno" hidden={!s.full} class="text-sm font-black">Cupo lleno</span>
+      </label>
+    ))}
+  </div>
+</div>
