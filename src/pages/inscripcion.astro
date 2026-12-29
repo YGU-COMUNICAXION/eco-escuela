@@ -73,7 +73,7 @@ const deposit = formatPrice(courseOffer.deposit);
         <p class="mt-4 text-lg leading-8 text-black/70">Ya tenemos tus datos. Tu lugar queda garantizado cuando pagas el apartado.</p>
         <p id="ins-resumen" class="mt-6 rounded-xl bg-white px-5 py-4 text-lg font-black empty:hidden"></p>
         <a data-pago class="eco-button eco-button-primary mt-6 w-full" href={depositLinks.mxn}>Pagar {deposit} MXN</a>
-        <a data-pago class="eco-button eco-button-outline mt-3 w-full" href={depositLinks.usd}>Pagar USD {courseOffer.depositUsd} desde fuera de México</a>
+        <a data-pago class="eco-button eco-button-outline mt-3 w-full" href={depositLinks.usd}>Pagar USD {courseOffer.depositUsd} (extranjero)</a>
         <ul class="mt-8 list-disc space-y-2 pl-5 text-base leading-7 text-black/70">
           <li>El pago con tarjeta se hace en Stripe.</li>
           <li>El resto se liquida a más tardar en la primera sesión, en efectivo o por transferencia.</li>
