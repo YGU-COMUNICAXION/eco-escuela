@@ -1,0 +1,15 @@
+---
+const { city, sessions } = Astro.props;
+---
+
+<div data-session-city>
+  <p data-g="ciudad" class="text-sm font-black uppercase tracking-[0.12em] text-white/50">{city}</p>
+  <ul data-lista class="mt-1.5 divide-y divide-white/10">
+    {sessions.map((s) => (
+      <li data-session-end={s.end} class="flex items-baseline justify-between gap-4 py-2">
+        <span data-g="fechas-cortas" class="font-black">{s.dates.replace(/ de 20\d\d$/, "")}</span>
+        <span data-g="horas" class="shrink-0 text-sm text-white/60">{s.hours}</span>
+      </li>
+    ))}
+  </ul>
+</div>

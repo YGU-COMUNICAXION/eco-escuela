@@ -4,8 +4,9 @@ import Layout from "@layouts/Layout.astro";
 import Companies from "@components/home/Companies.astro";
 import Footer from "@components/home/Footer.astro";
 import quoteIcon from "@assets/svgs/comillas.svg";
-import { courseCities, courseOffer, formatPrice, whatsappLink } from "../data/courseSessions";
-import SessionButtons from "../components/SessionButtons.astro";
+import { blankCity, courseCities, courseOffer, formatPrice, whatsappLink } from "../data/courseSessions";
+import CityCard from "../components/grupos/CityCard.astro";
+import CitySummary from "../components/grupos/CitySummary.astro";
 import { modules, formatCards, cursoTestimonials, faqGroups, closingQuotes } from "../data/cursoContent";
 
 const upcomingAll = courseCities
@@ -82,29 +83,18 @@ const faqSchema = {
         </dl>
 
         <p class="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <span class="text-4xl font-black tracking-tight">{formatPrice(courseOffer.price)}</span>
+          <span data-precio="presencial" class="text-4xl font-black tracking-tight">{formatPrice(courseOffer.price)}</span>
           <span class="text-sm font-black">MXN presencial</span>
-          <span class="w-full text-base font-bold text-black/70">{formatPrice(courseOffer.onlinePrice)} MXN en línea (USD {courseOffer.onlinePriceUsd} desde fuera de México)</span>
+          <span class="w-full text-base font-bold text-black/70"><span data-precio="online">{formatPrice(courseOffer.onlinePrice)}</span> MXN en línea (USD {courseOffer.onlinePriceUsd} desde fuera de México)</span>
         </p>
 
         <p class="mt-5 text-sm leading-6 text-black/60">¿No te cuadran las fechas? <a class="font-bold text-black underline underline-offset-4" href="#no-te-cuadran">Déjanos tus datos</a> y te avisamos cuando abramos un curso en tu ciudad.</p>
       </div>
       <aside class="rounded-2xl bg-[#151515] p-7 text-white shadow-[0_18px_60px_rgba(0,0,0,0.16)] sm:p-8">
         <p class="text-xs font-black uppercase tracking-[0.16em] text-primary">Próximos grupos</p>
-        <div class="mt-5 space-y-5">
-          {upcomingByCity.map(({ city, sessions }) => (
-            <div data-session-city>
-              <p class="text-sm font-black uppercase tracking-[0.12em] text-white/50">{city}</p>
-              <ul class="mt-1.5 divide-y divide-white/10">
-                {sessions.map((s) => (
-                  <li data-session-end={s.end} class="flex items-baseline justify-between gap-4 py-2">
-                    <span class="font-black">{s.dates.replace(/ de 20\d\d/, "")}</span>
-                    <span class="shrink-0 text-sm text-white/60">{s.hours}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+        <div data-grupos class="mt-5 space-y-5">
+          {upcomingByCity.map((c) => <CitySummary {...c} />)}
+          <template><CitySummary {...blankCity} /></template>
         </div>
         <a class="eco-button eco-button-primary mt-6 w-full" href="#fechas">Inscribirme</a>
       </aside>
@@ -284,24 +274,9 @@ const faqSchema = {
         </div>
         <p class="max-w-md text-lg leading-7 text-white/70">Este curso está diseñado para grupos pequeños, para asegurar atención personalizada y muchas oportunidades de práctica. Por eso los lugares suelen llenarse rápido.</p>
       </div>
-      <div class="mt-10 grid gap-5 lg:grid-cols-3">
-        {courseCities.map(({ city, online, sessions }) => (
-          <article data-session-city class="date-card rounded-2xl bg-[#f7f7f5] p-6 text-[#151515] sm:p-8">
-            <div class="flex items-baseline justify-between gap-3">
-              <h3 class="text-3xl font-black">{city}</h3>
-              <span class="text-sm font-black">{formatPrice(online ? courseOffer.onlinePrice : courseOffer.price)} MXN</span>
-            </div>
-            <ul class="mt-6 divide-y divide-black/15">
-              {sessions.map((s) => (
-                <li data-session-end={s.end} class="py-6 first:pt-0 last:pb-0">
-                  <p class="text-xl font-black leading-snug"><time datetime={s.start}>{s.dates}</time></p>
-                  <p class="mt-1 text-base leading-7">{s.hours}</p>
-                  <SessionButtons city={city} session={s} />
-                </li>
-              ))}
-            </ul>
-          </article>
-        ))}
+      <div data-grupos class="mt-10 grid gap-5 lg:grid-cols-3">
+        {courseCities.map((c) => <CityCard {...c} />)}
+        <template><CityCard {...blankCity} /></template>
       </div>
       <div id="no-te-cuadran" class="mt-8 scroll-mt-28 rounded-2xl border border-white/20 p-7 sm:p-9">
         <div class="max-w-xl">
@@ -399,7 +374,6 @@ const faqSchema = {
 </script>
 
 <style>
-  .date-card { border-top: 4px solid var(--color-primary); }
   .postit { transform: rotate(-1.5deg); }
   .signature { font-family: "Brush Script MT", "Segoe Script", cursive; }
   .faq summary::-webkit-details-marker { display: none; }

@@ -80,6 +80,10 @@
     display: none;
   }
 
+  .date-card {
+    border-top: 4px solid var(--color-primary);
+  }
+
   .stamp {
     position: absolute;
     top: 50%;

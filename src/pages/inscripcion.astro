@@ -1,7 +1,8 @@
 ---
 import Layout from "@layouts/Layout.astro";
 import Footer from "@components/home/Footer.astro";
-import { airtableForm, courseCities, courseOffer, depositLinks, formatPrice, whatsappLink } from "../data/courseSessions";
+import CityOptions from "@components/grupos/CityOptions.astro";
+import { airtableForm, blankCity, courseCities, courseOffer, depositLinks, formatPrice, whatsappLink } from "../data/courseSessions";
 
 const fieldClass =
   "mt-2 w-full rounded-xl border border-black/15 bg-white px-4 py-3 text-base font-normal outline-none transition focus:border-black focus:ring-2 focus:ring-primary";
@@ -31,20 +32,11 @@ const deposit = formatPrice(courseOffer.deposit);
           <fieldset>
             <legend class="text-xl font-black">1. Elige tu grupo</legend>
             <p id="ins-aviso" class="mt-3 hidden rounded-xl bg-primary/25 px-4 py-3 text-base" role="status">Ese grupo ya se llenó. Elige otra fecha.</p>
-            {courseCities.map(({ city, online, sessions }) => (
-              <div data-session-city class="mt-5">
-                <p class="flex items-baseline justify-between gap-4 text-sm font-black"><span>{city}</span><span class="font-normal text-black/60">{online ? `${formatPrice(courseOffer.onlinePrice)} MXN / USD ${courseOffer.onlinePriceUsd}` : `${formatPrice(courseOffer.price)} MXN`}</span></p>
-                <div class="mt-2 grid gap-2">
-                  {sessions.map((s) => (
-                    <label data-session-end={s.end} data-opcion data-start={s.start} class="flex min-h-14 cursor-pointer items-center gap-4 rounded-xl border border-black/15 bg-white px-4 py-3 transition has-checked:border-black has-checked:ring-2 has-checked:ring-primary has-disabled:cursor-not-allowed has-disabled:opacity-50 has-focus-visible:ring-2 has-focus-visible:ring-black">
-                      <input type="radio" name="grupo" value={s.airtableId} data-slug={s.slug} data-nombre={`${city}, ${s.dates}, ${s.hours}`} required class="size-5 shrink-0 accent-black" />
-                      <span class="grow"><span class="block font-black">{s.dates}</span><span class="block text-sm text-black/60">{s.hours}</span></span>
-                      <span data-lleno class="hidden text-sm font-black">Cupo lleno</span>
-                    </label>
-                  ))}
-                </div>
-              </div>
-            ))}
+            <p id="ins-sin-grupos" class="mt-3 hidden text-lg">Por ahora no hay grupos abiertos. <a class="font-bold underline underline-offset-4" href="/curso-de-oratoria#no-te-cuadran">Déjanos tus datos</a> y te avisamos.</p>
+            <div data-grupos>
+              {courseCities.map((c) => <CityOptions {...c} />)}
+              <template><CityOptions {...blankCity} /></template>
+            </div>
           </fieldset>
 
           <fieldset class="grid gap-5 sm:grid-cols-2">
@@ -88,39 +80,29 @@ const deposit = formatPrice(courseOffer.deposit);
 </Layout>
 
 <script>
-  const mexicoToday = () =>
-    new Intl.DateTimeFormat("en-CA", { timeZone: "America/Mexico_City", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
-
   function initInscripcion() {
     const form = document.getElementById("ins-form") as HTMLFormElement | null;
     if (!form || form.dataset.listo) return;
     form.dataset.listo = "1";
     const $ = (id: string) => document.getElementById(id)!;
     const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
-    const radios = [...form.querySelectorAll<HTMLInputElement>('input[name="grupo"]')];
+    const radios = () => [...form.querySelectorAll<HTMLInputElement>('input[name="grupo"]')];
     const params = new URLSearchParams(location.search);
 
-    // El grupo que ya empezó no acepta inscripciones.
-    radios.forEach((r) => {
-      const card = r.closest<HTMLElement>("[data-opcion]")!;
-      if ((card.dataset.start ?? "") <= mexicoToday()) card.remove();
-    });
-    form.querySelectorAll("[data-session-city]").forEach((c) => { if (!c.querySelector("[data-opcion]")) c.remove(); });
-
-    const wanted = radios.find((r) => r.isConnected && r.dataset.slug === params.get("grupo"));
-    if (wanted) wanted.checked = true;
-
-    fetch("/api/cupos")
-      .then((r) => (r.ok ? r.json() : { full: [] }))
-      .then(({ full }: { full: string[] }) => {
-        radios.filter((r) => full.includes(r.value)).forEach((r) => {
-          if (r.checked) $("ins-aviso").classList.remove("hidden");
-          r.checked = false;
-          r.disabled = true;
-          r.closest("[data-opcion]")!.querySelector("[data-lleno]")!.classList.remove("hidden");
-        });
-      })
-      .catch(() => {});
+    // Elige el grupo de la liga. Se repite cuando llegan los datos al día de Airtable.
+    let touched = false;
+    form.addEventListener("change", (e) => { if ((e.target as HTMLInputElement).name === "grupo") { touched = true; $("ins-aviso").classList.add("hidden"); } });
+    const sync = () => {
+      const all = radios();
+      const wanted = all.find((r) => r.dataset.slug === params.get("grupo"));
+      if (wanted && !touched) wanted.checked = !wanted.disabled;
+      if (wanted?.disabled && !touched) $("ins-aviso").classList.remove("hidden");
+      const open = all.some((r) => !r.disabled);
+      $("ins-sin-grupos").classList.toggle("hidden", open);
+      ($("ins-enviar") as HTMLButtonElement).disabled = !open;
+    };
+    sync();
+    document.addEventListener("eco:grupos", () => { if (form.isConnected) sync(); });
 
     const pay = (nombre: string, ref: string) => {
       $("ins-resumen").textContent = nombre;
@@ -148,7 +130,8 @@ const deposit = formatPrice(courseOffer.deposit);
         phone.reportValidity();
         return;
       }
-      const chosen = radios.find((r) => r.checked)!;
+      const chosen = radios().find((r) => r.checked);
+      if (!chosen) return;
       const ref = field("referencia").value || "ECO-" + [...crypto.getRandomValues(new Uint8Array(4))].map((n) => n.toString(16).padStart(2, "0")).join("").toUpperCase();
       field("referencia").value = ref;
       field("grupo_nombre").value = chosen.dataset.nombre ?? "";

@@ -1,0 +1,23 @@
+---
+import { cityPrice, courseOffer } from "../../data/courseSessions";
+import SessionButtons from "../SessionButtons.astro";
+const { city, online, sessions } = Astro.props;
+---
+
+<article data-session-city class="date-card rounded-2xl bg-[#f7f7f5] p-6 text-[#151515] sm:p-8">
+  <div class="flex items-baseline justify-between gap-3">
+    <h3 data-g="ciudad" class="text-3xl font-black">{city}</h3>
+    <span class="text-sm font-black"><span data-g="precio">{cityPrice(sessions)}</span> MXN</span>
+  </div>
+  <p data-g="nota-online" hidden={!online} class="mt-3 text-sm leading-6">En vivo. USD {courseOffer.onlinePriceUsd} desde fuera de México.</p>
+  <p data-g="nota-presencial" hidden={online} class="mt-3 text-sm leading-6">Horario local. Consulta la sede por WhatsApp.</p>
+  <ul data-lista class="mt-6 divide-y divide-black/15">
+    {sessions.map((s) => (
+      <li data-session-end={s.end} class="py-6 first:pt-0 last:pb-0">
+        <p class="text-xl font-black leading-snug"><time data-g="fechas" datetime={s.start}>{s.dates}</time></p>
+        <p data-g="horas" class="mt-1 text-base leading-7">{s.hours}</p>
+        <SessionButtons city={city} session={s} />
+      </li>
+    ))}
+  </ul>
+</article>
