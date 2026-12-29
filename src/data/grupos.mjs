@@ -89,8 +89,8 @@ export const lowestPrice = (cities, online) => {
 };
 
 export const airtableForm = "https://airtable.com/appjiICtJaj8B6Qld/shrimQUVS6XaUr7qb";
-// Los botones "Inscribirme" abren el formulario de Airtable con el grupo ya elegido.
-export const enrollLink = (session) => `${airtableForm}?prefill_Grupo=${session.airtableId}`;
+// Los botones "Inscribirme" abren la página de inscripción con el grupo ya elegido. airtableForm queda como formulario alterno.
+export const enrollLink = (session) => `/inscripcion/?grupo=${session.slug}`;
 export const whatsappLink = (text) => `https://wa.me/525530281898?text=${encodeURIComponent(text)}`;
 const place = (city) => (city === "En línea" ? "en línea" : `en ${city}`);
 export const courseWhatsapp = (city, dates, hours) =>

@@ -7,7 +7,7 @@ const detail = `${city}, ${session.dates}, ${session.hours}`;
 {/* "is-full" se pone cuando el grupo está lleno o cerrado en Airtable. Los data-g los llena src/scripts/grupos.ts. */}
 <div data-group={session.airtableId} class:list={["session-cta mt-4 grid gap-2.5", { "is-full": session.full }]}>
   <div data-enroll-start={session.start}>
-    <a data-g="inscribir" class="when-open eco-button eco-button-primary w-full px-4 text-sm" href={enrollLink(session)} target="_blank" rel="noopener noreferrer" aria-label={`Inscribirme: ${detail}`}>Inscribirme</a>
+    <a data-g="inscribir" class="when-open eco-button eco-button-primary w-full px-4 text-sm" href={enrollLink(session)} aria-label={`Inscribirme: ${detail}`}>Inscribirme</a>
     <div class="when-full relative">
       <span class="eco-button eco-button-primary w-full px-4 text-sm opacity-35" aria-hidden="true">Inscribirme</span>
       <span class="stamp">Cupo lleno</span>
